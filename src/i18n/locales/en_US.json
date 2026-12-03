@@ -535,7 +535,12 @@
             "markdown_off": "Switch to plain text",
             "no_service_short": "Not configured",
             "switch_model": "Switch model",
-            "switch_model_tip": "Click to switch the answering model"
+            "switch_model_tip": "Click to switch the answering model",
+            "history": "History",
+            "new_chat": "New chat",
+            "untitled": "Untitled chat",
+            "no_history": "No previous conversations",
+            "delete_chat": "Delete chat"
         }
     }
 }

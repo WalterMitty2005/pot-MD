@@ -528,7 +528,12 @@
             "markdown_off": "切換為純文字顯示",
             "no_service_short": "未設定",
             "switch_model": "切換模型",
-            "switch_model_tip": "點擊切換回答模型"
+            "switch_model_tip": "點擊切換回答模型",
+            "history": "歷史對話",
+            "new_chat": "新對話",
+            "untitled": "未命名對話",
+            "no_history": "尚無歷史對話",
+            "delete_chat": "刪除對話"
         }
     }
 }

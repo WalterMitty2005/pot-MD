@@ -1,8 +1,16 @@
 import { Card, CardBody, CardFooter, Button, Spinner, Tooltip } from '@nextui-org/react';
-import { Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@nextui-org/react';
+import {
+    Dropdown,
+    DropdownTrigger,
+    DropdownMenu,
+    DropdownItem,
+    Popover,
+    PopoverTrigger,
+    PopoverContent,
+} from '@nextui-org/react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { writeText } from '@tauri-apps/api/clipboard';
-import { MdContentCopy, MdExpandMore } from 'react-icons/md';
+import { MdContentCopy, MdExpandMore, MdHistory, MdAdd, MdClose } from 'react-icons/md';
 import { AiFillCloseCircle } from 'react-icons/ai';
 import { BsPinFill, BsArrowUp } from 'react-icons/bs';
 import { TbMarkdown, TbMarkdownOff } from 'react-icons/tb';
@@ -12,7 +20,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { appWindow, currentMonitor } from '@tauri-apps/api/window';
 import { listen } from '@tauri-apps/api/event';
 
-import Markdown, { looksLikeMarkdown } from '../Translate/components/TargetArea/Markdown';
+import Markdown from '../Translate/components/TargetArea/Markdown';
 import { useConfig, useToastStyle } from '../../hooks';
 import { store } from '../../utils/store';
 import { osType } from '../../utils/env';
@@ -20,24 +28,35 @@ import { getServiceName } from '../../utils/service_instance';
 import { ASK_HISTORY_LIMIT, buildAskConfig, cleanAnswer, supportsAsk, trimHistory } from './utils';
 import * as builtinServices from '../../services/translate';
 
-// What stays on disk after the window closes. Larger than the context window
-// (ASK_HISTORY_LIMIT) so reopening the window shows the last exchange even
-// after a long session, while only the tail is replayed to the model.
-const ASK_STORE_LIMIT = 40;
+// Chat sessions kept on disk. Older ones fall off the end; the window always
+// opens on a fresh session, so this is a "recent conversations" list.
+const ASK_SESSION_LIMIT = 30;
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+const isValidMessage = (m) =>
+    m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant');
+
+const sessionMessages = (s) => (Array.isArray(s?.messages) ? s.messages.filter(isValidMessage) : []);
 
 /**
  * AI Q&A window.
  *
  * Thin chat surface over the LLM services the user already configured for
- * translation: no translation prompt, just the question. The conversation is
- * kept in the config store, so reopening the window (or pressing the hotkey
- * again) resumes where the user left off, and the retained turns are replayed
- * as context so follow-up questions like "再说清楚点" work.
+ * translation: no translation prompt, just the question.
+ *
+ * Two layers of state:
+ * - `messages` is the conversation currently on screen.
+ * - `sessions` is the list of past conversations, persisted to the config
+ *   store. Opening the window always starts a new session; earlier ones stay
+ *   in the history popover and can be switched back to at any time.
  */
 export default function Ask() {
     const [question, setQuestion] = useState('');
-    // {role: 'user' | 'assistant', content: string, error?: true}
     const [messages, setMessages] = useState([]);
+    const [sessions, setSessions] = useState([]);
+    const [activeId, setActiveId] = useState('');
+    const [historyOpen, setHistoryOpen] = useState(false);
     const [hydrated, setHydrated] = useState(false);
     const [loading, setLoading] = useState(false);
     const [pined, setPined] = useState(false);
@@ -58,43 +77,97 @@ export default function Ask() {
     // answer of a newer one (same guard the translate cards use).
     const askIdRef = useRef(0);
 
-    // Restore the conversation from disk. Done once on mount: the window is
-    // destroyed on close, so this runs again on the next hotkey press.
+    // Restore history and open a fresh session. "Every open is a new page":
+    // the previous conversation stays in the history list untouched.
     useEffect(() => {
         let cancelled = false;
         (async () => {
+            let loaded = [];
             try {
-                const saved = (await store.get('ask_history')) ?? [];
-                if (!cancelled && Array.isArray(saved)) {
-                    setMessages(
-                        saved.filter(
-                            (m) => m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant')
-                        )
-                    );
+                const saved = (await store.get('ask_sessions')) ?? [];
+                if (Array.isArray(saved)) {
+                    loaded = saved
+                        .map((s) => ({
+                            id: typeof s?.id === 'string' && s.id ? s.id : newId(),
+                            title: typeof s?.title === 'string' ? s.title : '',
+                            updatedAt: Number(s?.updatedAt) || Date.now(),
+                            messages: sessionMessages(s),
+                        }))
+                        .filter((s) => s.messages.length > 0);
+                }
+                // Migrate the single-conversation format used before 1.2.0.
+                if (loaded.length === 0) {
+                    const legacy = (await store.get('ask_history')) ?? [];
+                    if (Array.isArray(legacy)) {
+                        const migrated = legacy.filter(isValidMessage);
+                        if (migrated.length > 0) {
+                            loaded = [
+                                { id: newId(), title: '', updatedAt: Date.now(), messages: migrated },
+                            ];
+                            // Drop the old key so the migration does not run
+                            // again if the app closes before this session is
+                            // persisted (an empty fresh session is not saved).
+                            try {
+                                await store.delete('ask_history');
+                            } catch {
+                                // Non-fatal: worst case the old text is read once more.
+                            }
+                        }
+                    }
                 }
             } catch {
-                // A broken history entry must not block the window from opening.
-            } finally {
-                if (!cancelled) setHydrated(true);
+                // A broken store must not prevent the window from opening.
             }
+            if (cancelled) return;
+
+            const fresh = { id: newId(), title: '', updatedAt: Date.now(), messages: [] };
+            setSessions([fresh, ...loaded].sort((a, b) => b.updatedAt - a.updatedAt));
+            setActiveId(fresh.id);
+            setMessages([]);
+            setHydrated(true);
         })();
         return () => {
             cancelled = true;
         };
     }, []);
 
-    // Persist, debounced: streaming updates rewrite the last message on every
-    // chunk, and each write hits the config file.
+    // Mirror the on-screen conversation into its session slot.
+    useEffect(() => {
+        if (!hydrated || !activeId) return;
+        setSessions((prev) =>
+            prev.map((s) =>
+                s.id === activeId
+                    ? { ...s, messages, updatedAt: messages.length > 0 ? Date.now() : s.updatedAt }
+                    : s
+            )
+        );
+    }, [messages, hydrated, activeId]);
+
+    // Persist the session list (debounced: streaming rewrites the last message
+    // on every chunk, and each write hits the config file).
+    const persistSessions = async (list) => {
+        const keep = list
+            .filter((s) => sessionMessages(s).length > 0)
+            .sort((a, b) => b.updatedAt - a.updatedAt)
+            .slice(0, ASK_SESSION_LIMIT);
+        await store.set('ask_sessions', keep);
+        await store.save();
+    };
+
+    // Mirror the latest list into a ref so closeWindow() can flush it without
+    // waiting for the debounce.
+    const sessionsRef = useRef([]);
+    useEffect(() => {
+        sessionsRef.current = sessions;
+    }, [sessions]);
+
     useEffect(() => {
         if (!hydrated) return;
         const timer = setTimeout(() => {
-            store
-                .set('ask_history', trimHistory(messages, ASK_STORE_LIMIT))
-                .then(() => store.save())
-                .catch(() => {});
-        }, 400);
+            persistSessions(sessions).catch(() => {});
+        }, 500);
         return () => clearTimeout(timer);
-    }, [messages, hydrated]);
+    }, [sessions, hydrated]);
 
     // Remember where the window was left. Same approach as the translate
     // window: store logical coordinates, so a DPI change does not shift it.
@@ -126,15 +199,14 @@ export default function Ask() {
 
     // Flush the position before the window goes away: dragging and immediately
     // closing would otherwise land inside the debounce window and be lost.
+    // The session list is flushed for the same reason.
     const closeWindow = async () => {
-        await saveWindowPosition();
+        await Promise.all([saveWindowPosition(), persistSessions(sessionsRef.current).catch(() => {})]);
         void appWindow.close();
     };
 
     // Pick the backend: the user's explicit choice when it is still a valid
     // LLM instance, else the first LLM instance in the translate service list.
-    // Also expose the full candidate list so the header can switch models
-    // in place instead of sending the user back to settings.
     useEffect(() => {
         let cancelled = false;
         (async () => {
@@ -149,9 +221,6 @@ export default function Ask() {
                 rows.push({
                     key,
                     serviceName,
-                    // instanceName is what the user called this instance; the
-                    // service title alone is ambiguous when there are two
-                    // OpenAI endpoints with different models.
                     label:
                         cfg.instanceName ||
                         t(`services.translate.${serviceName}.title`, { defaultValue: serviceName }),
@@ -182,7 +251,7 @@ export default function Ask() {
     }, [alwaysOnTop]);
 
     // Hotkey pressed while the window is open: keep the conversation, just
-    // bring it forward. Clearing here would defeat the point of remembering it.
+    // bring it forward. A new session is created on open, not on every press.
     useEffect(() => {
         const unlisten = listen('ask_reset', () => {
             appWindow.setFocus();
@@ -201,8 +270,7 @@ export default function Ask() {
         }
     }, [question]);
 
-    // Follow the tail of the conversation (both when sending and while the
-    // answer streams in), unless the user has scrolled up to re-read something.
+    // Follow the tail of the conversation, unless the user scrolled up.
     const stickToBottomRef = useRef(true);
     useEffect(() => {
         const el = scrollRef.current;
@@ -246,11 +314,9 @@ export default function Ask() {
         }
 
         const id = ++askIdRef.current;
-        // Replay the retained turns, then the new question. Computed before
-        // the state update so it reflects what the user has seen so far.
+        // Replay the retained turns, then the new question.
         const turns = [...trimHistory(messages, ASK_HISTORY_LIMIT), { role: 'user', content: q }];
 
-        // Sending is an explicit "take me to the newest message".
         stickToBottomRef.current = true;
         setQuestion('');
         setLoading(true);
@@ -290,6 +356,22 @@ export default function Ask() {
         }
     };
 
+    const startNewSession = () => {
+        askIdRef.current += 1;
+        const fresh = { id: newId(), title: '', updatedAt: Date.now(), messages: [] };
+        // Drop the current session if it never got a message.
+        setSessions((prev) => [fresh, ...prev.filter((s) => sessionMessages(s).length > 0)]);
+        setActiveId(fresh.id);
+        setMessages([]);
+        setQuestion('');
+        setMarkdownForce(null);
+        setLoading(false);
+        setHistoryOpen(false);
+        textAreaRef.current?.focus();
+    };
+
+    // "Clear" empties the current conversation; the session itself stays as
+    // the blank page you are on, and nothing in the history is touched.
     const clearConversation = () => {
         askIdRef.current += 1;
         setLoading(false);
@@ -299,9 +381,55 @@ export default function Ask() {
         textAreaRef.current?.focus();
     };
 
-    // Header label: instance name + model, so it reads as "OpenAI · gpt-4o"
-    // rather than just the provider. Falls back to the provider alone when the
-    // instance has no model field configured.
+    const switchSession = (id) => {
+        if (id === activeId) {
+            setHistoryOpen(false);
+            return;
+        }
+        const target = sessions.find((s) => s.id === id);
+        if (!target) return;
+        askIdRef.current += 1;
+        setLoading(false);
+        setActiveId(id);
+        setMessages(sessionMessages(target));
+        setQuestion('');
+        setMarkdownForce(null);
+        setHistoryOpen(false);
+        stickToBottomRef.current = true;
+        textAreaRef.current?.focus();
+    };
+
+    const deleteSession = (id) => {
+        const remaining = sessions.filter((s) => s.id !== id);
+        if (id !== activeId) {
+            setSessions(remaining);
+            return;
+        }
+        const fallback = remaining
+            .filter((s) => sessionMessages(s).length > 0)
+            .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        if (fallback) {
+            setActiveId(fallback.id);
+            setMessages(sessionMessages(fallback));
+            setSessions(remaining);
+            setQuestion('');
+            setMarkdownForce(null);
+            setLoading(false);
+            return;
+        }
+        // Nothing left with content. Start clean without calling
+        // startNewSession(), which keeps every non-empty session and would
+        // resurrect the one just deleted.
+        const fresh = { id: newId(), title: '', updatedAt: Date.now(), messages: [] };
+        setSessions([fresh]);
+        setActiveId(fresh.id);
+        setMessages([]);
+        setQuestion('');
+        setMarkdownForce(null);
+        setLoading(false);
+    };
+
+    // Header label: instance name + model, so it reads as "OpenAI · gpt-4o".
     const currentInstance = useMemo(
         () => availableInstances.find((i) => i.key === serviceInstanceKey),
         [availableInstances, serviceInstanceKey]
@@ -312,20 +440,12 @@ export default function Ask() {
             : currentInstance.label
         : t('ask.no_service_short');
 
-    // Whether answers are currently rendered as Markdown. `markdownForce` is
-    // the user's manual override; null means "follow detection + the setting".
-    const mdActive =
-        markdownForce === null
-            ? markdownRender &&
-              messages.some(
-                  (m) => m.role === 'assistant' && !m.error && looksLikeMarkdown(m.content)
-              )
-            : markdownForce;
+    // Markdown is the default rendering. `markdownForce` is only the manual
+    // override (plain text when the user turns it off).
+    const mdActive = markdownForce === null ? markdownRender : markdownForce;
 
-    const renderAnswer = (text) => {
-        const show =
-            markdownForce === null ? markdownRender && looksLikeMarkdown(text) : markdownForce;
-        return show ? (
+    const renderAnswer = (text) =>
+        mdActive ? (
             <Markdown
                 text={text}
                 fontSize={appFontSize}
@@ -333,7 +453,26 @@ export default function Ask() {
         ) : (
             <p className='whitespace-pre-wrap text-[13px]'>{text}</p>
         );
+
+    const titleOf = (s) => {
+        const first = sessionMessages(s).find((m) => m.role === 'user' && m.content.trim());
+        const raw = (s.title || first?.content || '').trim().replace(/\s+/g, ' ');
+        if (!raw) return t('ask.untitled');
+        return raw.length > 26 ? `${raw.slice(0, 26)}…` : raw;
     };
+
+    const timeOf = (ts) => {
+        const d = new Date(ts);
+        const now = new Date();
+        if (d.toDateString() === now.toDateString()) {
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        return d.toLocaleDateString();
+    };
+
+    const pastSessions = sessions
+        .filter((s) => sessionMessages(s).length > 0)
+        .sort((a, b) => b.updatedAt - a.updatedAt);
 
     return (
         <div className='bg-background h-screen w-screen flex flex-col'>
@@ -343,9 +482,6 @@ export default function Ask() {
                 data-tauri-drag-region='true'
             />
             <div className={`h-[32px] w-full flex ${osType === 'Darwin' ? 'justify-end' : 'justify-between'}`}>
-                {/* Clickable model switcher. Swapping here keeps the
-                    conversation in place -- they often pick the model *after*
-                    seeing that the previous one answered poorly. */}
                 <Dropdown
                     placement='bottom-start'
                     isDisabled={availableInstances.length === 0}
@@ -354,7 +490,7 @@ export default function Ask() {
                         <Button
                             size='sm'
                             variant='flat'
-                            className='my-auto ml-[8px] h-[24px] min-w-0 px-[8px] text-[12px] max-w-[240px]'
+                            className='my-auto ml-[8px] h-[24px] min-w-0 px-[8px] text-[12px] max-w-[150px]'
                             endContent={<MdExpandMore className='text-[14px] shrink-0' />}
                         >
                             <span className='truncate'>{currentLabel}</span>
@@ -381,6 +517,81 @@ export default function Ask() {
                 </Dropdown>
 
                 <div className='flex'>
+                    <Popover
+                        placement='bottom-end'
+                        offset={8}
+                        isOpen={historyOpen}
+                        onOpenChange={setHistoryOpen}
+                    >
+                        <PopoverTrigger>
+                            <Button
+                                isIconOnly
+                                size='sm'
+                                variant='flat'
+                                disableAnimation
+                                className='my-auto bg-transparent'
+                                title={t('ask.history')}
+                            >
+                                <MdHistory className='text-[18px] text-default-400' />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className='p-0 w-[300px]'>
+                            <div className='w-full'>
+                                <div className='px-[12px] py-[8px] text-[12px] text-default-500 border-b border-default-100'>
+                                    {t('ask.history')}
+                                </div>
+                                <div className='max-h-[320px] overflow-y-auto py-[4px]'>
+                                    {pastSessions.length === 0 ? (
+                                        <p className='px-[12px] py-[10px] text-[12px] text-default-400'>
+                                            {t('ask.no_history')}
+                                        </p>
+                                    ) : (
+                                        pastSessions.map((s) => (
+                                            <div
+                                                key={s.id}
+                                                className={`group flex items-start gap-[6px] px-[12px] py-[7px] cursor-pointer hover:bg-default-100 ${
+                                                    s.id === activeId ? 'bg-primary-50' : ''
+                                                }`}
+                                                onClick={() => switchSession(s.id)}
+                                            >
+                                                <div className='flex-1 min-w-0'>
+                                                    <p className='text-[13px] truncate'>{titleOf(s)}</p>
+                                                    <p className='text-[11px] text-default-400'>
+                                                        {timeOf(s.updatedAt)}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type='button'
+                                                    className='opacity-0 group-hover:opacity-100 text-default-400 hover:text-danger transition-opacity shrink-0 mt-[2px]'
+                                                    title={t('ask.delete_chat')}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        deleteSession(s.id);
+                                                    }}
+                                                >
+                                                    <MdClose className='text-[14px]' />
+                                                </button>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+
+                    <Tooltip content={t('ask.new_chat')}>
+                        <Button
+                            isIconOnly
+                            size='sm'
+                            variant='flat'
+                            disableAnimation
+                            className='my-auto bg-transparent'
+                            onPress={startNewSession}
+                        >
+                            <MdAdd className='text-[18px] text-default-400' />
+                        </Button>
+                    </Tooltip>
+
                     <Tooltip content={mdActive ? t('ask.markdown_off') : t('ask.markdown_on')}>
                         <Button
                             isIconOnly
@@ -390,9 +601,6 @@ export default function Ask() {
                             className='my-auto bg-transparent'
                             isDisabled={!messages.some((m) => m.role === 'assistant' && !m.error)}
                             onPress={() => {
-                                // Toggle between rendered and plain text. Once
-                                // toggled, the manual choice sticks until the
-                                // conversation is cleared.
                                 setMarkdownForce(!mdActive);
                             }}
                         >
@@ -403,6 +611,7 @@ export default function Ask() {
                             )}
                         </Button>
                     </Tooltip>
+
                     <Button
                         isIconOnly
                         size='sm'
