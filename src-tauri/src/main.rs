@@ -36,6 +36,7 @@ use tauri_plugin_log::LogTarget;
 use tray::*;
 use updater::check_update;
 use window::config_window;
+use window::open_ask_window;
 use window::updater_window;
 
 // Global AppHandle
@@ -43,6 +44,9 @@ pub static APP: OnceCell<tauri::AppHandle> = OnceCell::new();
 
 // Text to be translated
 pub struct StringWrapper(pub Mutex<String>);
+
+// 调起 AI 问答窗口时的预填文本
+pub struct AskPrefillWrapper(pub Mutex<String>);
 
 fn main() {
     tauri::Builder::default()
@@ -88,6 +92,7 @@ fn main() {
                 config_window();
             }
             app.manage(StringWrapper(Mutex::new("".to_string())));
+            app.manage(AskPrefillWrapper(Mutex::new("".to_string())));
             // Update Tray Menu
             update_tray(app.app_handle(), "".to_string(), "".to_string());
             // Start http server
@@ -175,7 +180,9 @@ fn main() {
             popup_set_enabled,
             popup_get_text,
             popup_get_preferences,
-            popup_translate
+            popup_translate,
+            open_ask_window,
+            get_ask_prefill
         ])
         .on_system_tray_event(tray_event_handler)
         .build(tauri::generate_context!())

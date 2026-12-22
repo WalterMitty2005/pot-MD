@@ -121,19 +121,22 @@ export default function Popup() {
         // shows through.
         <div
             className={`w-screen h-screen flex items-center justify-center ${
-                baseOpacity >= 0.99 ? 'bg-white' : 'bg-white/70'
-            } backdrop-blur-xl rounded-2xl ring-1 ring-white/60 border border-white/40 overflow-hidden select-none transition-opacity duration-150`}
+                baseOpacity >= 0.99
+                    ? 'bg-content1'
+                    : 'bg-content1/80'
+            } backdrop-blur-xl rounded-[12px] border border-default-200/80 dark:border-white/[0.1] shadow-sm overflow-hidden select-none transition-opacity duration-150`}
             style={{ opacity: popupOpacity }}>
-            <div className='flex gap-[4px] p-[4px]'>
+            <div className='flex items-center gap-[4px] p-[4px]'>
                 <Tooltip content={t('popup.translate')} placement='bottom' delay={500}>
                     <Button
                         isIconOnly
                         size='sm'
                         variant='light'
                         radius='sm'
+                        className='pot-popup-icon-btn'
                         onPress={handleTranslate}
                     >
-                        <PiTranslateFill className='text-[18px]' />
+                        <PiTranslateFill className='text-[16px]' />
                     </Button>
                 </Tooltip>
                 <Tooltip content={t('popup.copy')} placement='bottom' delay={500}>
@@ -142,9 +145,10 @@ export default function Popup() {
                         size='sm'
                         variant='light'
                         radius='sm'
+                        className='pot-popup-icon-btn'
                         onPress={handleCopy}
                     >
-                        <MdContentCopy className='text-[18px]' />
+                        <MdContentCopy className='text-[16px]' />
                     </Button>
                 </Tooltip>
             </div>

@@ -476,7 +476,11 @@
             }
         },
         "translate": {
+            "title": "Translate",
             "translate": "Translate",
+            "ask_ai": "Ask AI",
+            "ask_ai_tip": "Open AI Q&A window",
+            "source_placeholder": "Enter text to translate. Enter to translate, Shift+Enter for new line",
             "add_collection_success": "Add to collection successfully",
             "recognizing": "Recognizing…",
             "speak": "Speak",
@@ -540,7 +544,9 @@
             "new_chat": "New chat",
             "untitled": "Untitled chat",
             "no_history": "No previous conversations",
-            "delete_chat": "Delete chat"
+            "delete_chat": "Delete chat",
+            "empty_title": "How can I help you?",
+            "empty_hint": "Press Enter to send, Shift+Enter for a new line"
         }
     }
 }

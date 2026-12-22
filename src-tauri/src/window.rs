@@ -2,6 +2,7 @@ use std::fs;
 
 use crate::config::get;
 use crate::config::set;
+use crate::AskPrefillWrapper;
 use crate::StringWrapper;
 use crate::APP;
 use dirs::cache_dir;
@@ -388,21 +389,39 @@ pub fn text_translate(text: String) {
 }
 
 pub fn ask_window() {
+    ask_window_with_text(None);
+}
+
+pub fn ask_window_with_text(prefill: Option<String>) {
     // AI Q&A: a standalone window (label "ask") rather than a mode of the
     // translate window. It shares none of the translate UI state -- no
     // language pair, no service cards -- so reusing "translate" would mean
     // bolting a third mode onto an already tri-modal page. The conversation
     // itself lives in the config store (frontend side), not here.
+    let prefill_text = prefill
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+
+    let app_handle = APP.get().unwrap();
     let (window, exists) = build_window("ask", "Ask AI");
     window.set_skip_taskbar(true).unwrap();
 
     if exists {
-        // Already open (hotkey pressed again): keep the conversation and just
-        // bring the window back to the front.
+        // 窗口已存在：保留当前会话并将其前置；若携带预填文本则通知前端填入输入框
         let _ = window.show();
         let _ = window.set_focus();
-        let _ = window.emit("ask_reset", ());
+        if let Some(text) = prefill_text {
+            let _ = window.emit("ask_prefill", text);
+        } else {
+            let _ = window.emit("ask_reset", ());
+        }
         return;
+    }
+
+    // 窗口首次创建：先将预填文本写入状态，防止前端尚未挂载监听时错过事件
+    if let Some(ref text) = prefill_text {
+        let state: tauri::State<AskPrefillWrapper> = app_handle.state();
+        *state.0.lock().unwrap() = text.clone();
     }
 
     let width = match get("ask_window_width") {
@@ -415,8 +434,8 @@ pub fn ask_window() {
     let height = match get("ask_window_height") {
         Some(v) => v.as_i64().unwrap(),
         None => {
-            set("ask_window_height", 300);
-            300
+            set("ask_window_height", 460);
+            460
         }
     };
 
@@ -459,6 +478,11 @@ pub fn ask_window() {
     }
 
     let _ = window.show();
+}
+
+#[tauri::command(async)]
+pub fn open_ask_window(prefill: Option<String>) {
+    ask_window_with_text(prefill);
 }
 
 pub fn image_translate() {

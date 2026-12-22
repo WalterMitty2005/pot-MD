@@ -13,6 +13,10 @@ export default defineConfig(async () => ({
     server: {
         port: 1420,
         strictPort: true,
+        watch: {
+            // 忽略 src-tauri 目录，避免 Windows 下 Rust 链接时触发 EBUSY 监听错误
+            ignored: ['**/src-tauri/**'],
+        },
     },
     // to make use of `TAURI_DEBUG` and other env variables
     // https://tauri.studio/v1/api/config#buildconfig.beforedevcommand

@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, CardFooter, ButtonGroup, Chip, Tooltip, Spacer } from '@nextui-org/react';
+import { Button, Card, CardBody, CardFooter, Chip, Tooltip } from '@nextui-org/react';
 import { BaseDirectory, readTextFile } from '@tauri-apps/api/fs';
 import React, { useEffect, useRef, useState } from 'react';
 import { writeText } from '@tauri-apps/api/clipboard';
@@ -364,17 +364,19 @@ export default function SourceArea(props) {
 
 
     return (
-        <div className={hideSource && windowType !== '[INPUT_TRANSLATE]' && 'hidden'}>
+        <div className={hideSource && windowType !== '[INPUT_TRANSLATE]' ? 'hidden' : ''}>
             <Card
                 shadow='none'
-                className='bg-content1 rounded-[10px] mt-[1px] pb-0'
+                className='pot-popup-input-card'
             >
                 <Toaster />
-                <CardBody className='bg-content1 p-[12px] pb-0 max-h-[40vh] overflow-y-auto'>
+                <CardBody className='bg-transparent px-[12px] pt-[10px] pb-[6px] max-h-[36vh] overflow-y-auto'>
                     <textarea
                         autoFocus
                         ref={textAreaRef}
-                        className={`text-[${appFontSize}px] bg-content1 h-full resize-none outline-none`}
+                        className='bg-transparent w-full resize-none outline-none leading-relaxed text-foreground placeholder:text-default-400'
+                        style={{ fontSize: `${appFontSize}px` }}
+                        placeholder={t('translate.source_placeholder')}
                         value={sourceText}
                         onKeyDown={keyDown}
                         onChange={(e) => {
@@ -384,71 +386,75 @@ export default function SourceArea(props) {
                     />
                 </CardBody>
 
-                <CardFooter className='bg-content1 rounded-none rounded-b-[10px] flex justify-between px-[12px] p-[5px]'>
-                    <div className='flex justify-start'>
-                        <ButtonGroup className='mr-[5px]'>
-                            <Tooltip content={t('translate.speak')}>
-                                <Button
-                                    isIconOnly
-                                    variant='light'
-                                    size='sm'
-                                    onPress={() => {
-                                        handleSpeak().catch((e) => {
-                                            toast.error(e.toString(), { style: toastStyle });
-                                        });
-                                    }}
-                                >
-                                    <HiOutlineVolumeUp className='text-[16px]' />
-                                </Button>
-                            </Tooltip>
-                            <Tooltip content={t('translate.copy')}>
-                                <Button
-                                    isIconOnly
-                                    variant='light'
-                                    size='sm'
-                                    onPress={() => {
-                                        writeText(sourceText);
-                                    }}
-                                >
-                                    <MdContentCopy className='text-[16px]' />
-                                </Button>
-                            </Tooltip>
-                            <Tooltip content={t('translate.delete_newline')}>
-                                <Button
-                                    isIconOnly
-                                    variant='light'
-                                    size='sm'
-                                    onPress={() => {
-                                        const newText = sourceText.replace(/\-\s+/g, '').replace(/\s+/g, ' ');
-                                        setSourceText(newText);
-                                        detect_language(newText).then(() => {
-                                            syncSourceText();
-                                        });
-                                    }}
-                                >
-                                    <MdSmartButton className='text-[16px]' />
-                                </Button>
-                            </Tooltip>
-                            <Tooltip content={t('common.clear')}>
-                                <Button
-                                    variant='light'
-                                    size='sm'
-                                    isIconOnly
-                                    isDisabled={sourceText === ''}
-                                    onPress={() => {
-                                        setSourceText('');
-                                    }}
-                                >
-                                    <LuDelete className='text-[16px]' />
-                                </Button>
-                            </Tooltip>
-                        </ButtonGroup>
+                <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-between px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
+                    <div className='flex items-center gap-[2px]'>
+                        <Tooltip content={t('translate.speak')}>
+                            <Button
+                                isIconOnly
+                                variant='light'
+                                size='sm'
+                                className='pot-popup-toolbar-btn'
+                                onPress={() => {
+                                    handleSpeak().catch((e) => {
+                                        toast.error(e.toString(), { style: toastStyle });
+                                    });
+                                }}
+                            >
+                                <HiOutlineVolumeUp className='text-[15px]' />
+                            </Button>
+                        </Tooltip>
+                        <Tooltip content={t('translate.copy')}>
+                            <Button
+                                isIconOnly
+                                variant='light'
+                                size='sm'
+                                className='pot-popup-toolbar-btn'
+                                onPress={() => {
+                                    writeText(sourceText).then(() => {
+                                        toast.success(t('common.copy_success'), { style: toastStyle });
+                                    });
+                                }}
+                            >
+                                <MdContentCopy className='text-[15px]' />
+                            </Button>
+                        </Tooltip>
+                        <Tooltip content={t('translate.delete_newline')}>
+                            <Button
+                                isIconOnly
+                                variant='light'
+                                size='sm'
+                                className='pot-popup-toolbar-btn'
+                                onPress={() => {
+                                    const newText = sourceText.replace(/\-\s+/g, '').replace(/\s+/g, ' ');
+                                    setSourceText(newText);
+                                    detect_language(newText).then(() => {
+                                        syncSourceText();
+                                    });
+                                }}
+                            >
+                                <MdSmartButton className='text-[15px]' />
+                            </Button>
+                        </Tooltip>
+                        <Tooltip content={t('common.clear')}>
+                            <Button
+                                variant='light'
+                                size='sm'
+                                isIconOnly
+                                className='pot-popup-toolbar-btn'
+                                isDisabled={sourceText === ''}
+                                onPress={() => {
+                                    setSourceText('');
+                                }}
+                            >
+                                <LuDelete className='text-[15px]' />
+                            </Button>
+                        </Tooltip>
                         {detectLanguage !== '' && (
                             <Chip
                                 size='sm'
-                                color='secondary'
-                                variant='dot'
-                                className='my-auto'
+                                color='primary'
+                                variant='flat'
+                                className='ml-[4px] h-[22px] text-[11px] font-medium'
                             >
                                 {t(`languages.${detectLanguage}`)}
                             </Chip>
@@ -458,20 +464,20 @@ export default function SourceArea(props) {
                         <Button
                             size='sm'
                             color='primary'
-                            variant='light'
+                            variant='flat'
                             isIconOnly
-                            className='text-[14px] font-bold'
-                            startContent={<HiTranslate className='text-[16px]' />}
+                            className='w-[28px] h-[28px] min-w-0 rounded-[8px]'
                             onPress={() => {
                                 detect_language(sourceText).then(() => {
                                     syncSourceText();
                                 });
                             }}
-                        />
+                        >
+                            <HiTranslate className='text-[15px]' />
+                        </Button>
                     </Tooltip>
                 </CardFooter>
             </Card>
-            <Spacer y={2} />
         </div>
     );
 }

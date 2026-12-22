@@ -401,21 +401,25 @@ export default function TargetArea(props) {
     return (
         <Card
             shadow='none'
-            className='rounded-[10px]'
+            className='pot-popup-card overflow-hidden'
         >
             <Toaster />
             <CardHeader
-                className={`flex justify-between py-1 px-0 bg-content2 h-[30px] ${hide ? 'rounded-[10px]' : 'rounded-t-[10px]'}`}
+                className={`flex items-center justify-between py-0 px-[6px] bg-content2/60 dark:bg-content2/70 h-[36px] ${
+                    hide
+                        ? 'rounded-[12px]'
+                        : 'rounded-t-[12px] border-b border-default-200/50 dark:border-white/[0.06]'
+                }`}
                 {...drag}
             >
                 {/* current service instance and available service instance to change */}
-                <div className='flex'>
+                <div className='flex items-center min-w-0'>
                     <Dropdown>
                         <DropdownTrigger>
                             <Button
                                 size='sm'
-                                variant='solid'
-                                className='bg-transparent'
+                                variant='light'
+                                className='h-[28px] px-[6px] gap-[6px] rounded-[8px] text-[12.5px] font-medium text-foreground bg-transparent hover:bg-default-100/70 dark:hover:bg-white/[0.06]'
                                 startContent={
                                     whetherPluginService(currentTranslateServiceInstanceKey) ? (
                                         <img
@@ -424,7 +428,7 @@ export default function TargetArea(props) {
                                                     getServiceName(currentTranslateServiceInstanceKey)
                                                 ].icon
                                             }
-                                            className='h-[20px] my-auto'
+                                            className='h-[17px] w-[17px] rounded-[4px] object-contain my-auto shrink-0'
                                         />
                                     ) : (
                                         <img
@@ -432,15 +436,15 @@ export default function TargetArea(props) {
                                                 builtinServices[getServiceName(currentTranslateServiceInstanceKey)].info
                                                     .icon
                                             }
-                                            className='h-[20px] my-auto'
+                                            className='h-[17px] w-[17px] rounded-[4px] object-contain my-auto shrink-0'
                                         />
                                     )
                                 }
                             >
                                 {whetherPluginService(currentTranslateServiceInstanceKey) ? (
-                                    <div className='my-auto'>{`${getInstanceName(currentTranslateServiceInstanceKey, () => pluginList['translate'][getServiceName(currentTranslateServiceInstanceKey)].display)} `}</div>
+                                    <div className='my-auto truncate'>{`${getInstanceName(currentTranslateServiceInstanceKey, () => pluginList['translate'][getServiceName(currentTranslateServiceInstanceKey)].display)} `}</div>
                                 ) : (
-                                    <div className='my-auto'>
+                                    <div className='my-auto truncate'>
                                         {getInstanceName(currentTranslateServiceInstanceKey, () =>
                                             t(
                                                 `services.translate.${getServiceName(currentTranslateServiceInstanceKey)}.title`
@@ -465,12 +469,12 @@ export default function TargetArea(props) {
                                             whetherPluginService(instanceKey) ? (
                                                 <img
                                                     src={pluginList['translate'][getServiceName(instanceKey)].icon}
-                                                    className='h-[20px] my-auto'
+                                                    className='h-[18px] w-[18px] rounded-[4px] object-contain my-auto'
                                                 />
                                             ) : (
                                                 <img
                                                     src={builtinServices[getServiceName(instanceKey)].info.icon}
-                                                    className='h-[20px] my-auto'
+                                                    className='h-[18px] w-[18px] rounded-[4px] object-contain my-auto'
                                                 />
                                             )
                                         }
@@ -492,21 +496,22 @@ export default function TargetArea(props) {
                     <PulseLoader
                         loading={isLoading}
                         color={theme === 'dark' ? semanticColors.dark.default[500] : semanticColors.light.default[500]}
-                        size={8}
+                        size={6}
                         cssOverride={{
                             display: 'inline-block',
                             margin: 'auto',
-                            marginLeft: '20px',
+                            marginLeft: '8px',
                         }}
                     />
                 </div>
                 {/* content collapse */}
-                <div className='flex'>
+                <div className='flex items-center gap-[4px] shrink-0'>
                     {manualMode && result === '' && error === '' && !isLoading && (
                         <Button
                             size='sm'
-                            variant='light'
-                            className='h-[20px] text-default-500'
+                            variant='flat'
+                            color='primary'
+                            className='h-[24px] min-w-0 px-[8px] rounded-[7px] text-[11.5px] font-medium'
                             onPress={() => {
                                 translate();
                             }}
@@ -518,13 +523,13 @@ export default function TargetArea(props) {
                         size='sm'
                         isIconOnly
                         variant='light'
-                        className='h-[20px] w-[20px]'
+                        className='pot-popup-toolbar-btn'
                         onPress={() => setHide(!hide)}
                     >
                         {hide ? (
-                            <BiExpandVertical className='text-[16px]' />
+                            <BiExpandVertical className='text-[15px]' />
                         ) : (
-                            <BiCollapseVertical className='text-[16px]' />
+                            <BiCollapseVertical className='text-[15px]' />
                         )}
                     </Button>
                 </div>
@@ -532,7 +537,7 @@ export default function TargetArea(props) {
             <animated.div style={{ ...springs }}>
                 <div ref={boundRef}>
                     {/* result content */}
-                    <CardBody className={`p-[12px] pb-0 ${hide && 'h-0 p-0'}`}>
+                    <CardBody className={`px-[12px] pt-[10px] pb-[8px] ${hide ? 'h-0 !p-0' : ''}`}>
                         {typeof result === 'string' ? (
                             useMarkdown ? (
                                 <Markdown
@@ -542,7 +547,8 @@ export default function TargetArea(props) {
                             ) : (
                                 <textarea
                                     ref={textAreaRef}
-                                    className={`text-[${appFontSize}px] h-0 resize-none bg-transparent select-text outline-none`}
+                                    className='h-0 w-full resize-none bg-transparent select-text outline-none leading-relaxed text-foreground'
+                                    style={{ fontSize: `${appFontSize}px` }}
                                     readOnly
                                     value={result}
                                 />
@@ -673,15 +679,18 @@ export default function TargetArea(props) {
                         )}
                     </CardBody>
                     <CardFooter
-                        className={`bg-content1 rounded-none rounded-b-[10px] flex px-[12px] p-[5px] ${hide && 'hidden'}`}
+                        className={`bg-transparent rounded-none rounded-b-[12px] flex items-center gap-[2px] px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06] ${
+                            hide ? 'hidden' : ''
+                        }`}
                     >
-                        <ButtonGroup>
+                        <div className='flex items-center gap-[2px]'>
                             {/* speak button */}
                             <Tooltip content={t('translate.speak')}>
                                 <Button
                                     isIconOnly
                                     variant='light'
                                     size='sm'
+                                    className='pot-popup-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={() => {
                                         handleSpeak().catch((e) => {
@@ -689,7 +698,7 @@ export default function TargetArea(props) {
                                         });
                                     }}
                                 >
-                                    <HiOutlineVolumeUp className='text-[16px]' />
+                                    <HiOutlineVolumeUp className='text-[15px]' />
                                 </Button>
                             </Tooltip>
                             {/* copy button */}
@@ -698,12 +707,15 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
+                                    className='pot-popup-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={() => {
-                                        writeText(result);
+                                        writeText(result).then(() => {
+                                            toast.success(t('common.copy_success'), { style: toastStyle });
+                                        });
                                     }}
                                 >
-                                    <MdContentCopy className='text-[16px]' />
+                                    <MdContentCopy className='text-[15px]' />
                                 </Button>
                             </Tooltip>
                             {/* markdown view toggle */}
@@ -716,6 +728,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
+                                    className='pot-popup-toolbar-btn'
                                     isDisabled={
                                         typeof result !== 'string' || result === '' || markdownRender === false
                                     }
@@ -724,9 +737,9 @@ export default function TargetArea(props) {
                                     }}
                                 >
                                     {useMarkdown ? (
-                                        <TbMarkdownOff className='text-[16px]' />
+                                        <TbMarkdownOff className='text-[15px]' />
                                     ) : (
-                                        <TbMarkdown className='text-[16px]' />
+                                        <TbMarkdown className='text-[15px]' />
                                     )}
                                 </Button>
                             </Tooltip>
@@ -736,6 +749,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
+                                    className='pot-popup-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={async () => {
                                         setError('');
@@ -849,7 +863,7 @@ export default function TargetArea(props) {
                                         }
                                     }}
                                 >
-                                    <TbTransformFilled className='text-[16px]' />
+                                    <TbTransformFilled className='text-[15px]' />
                                 </Button>
                             </Tooltip>
                             {/* error retry button */}
@@ -858,14 +872,14 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className={`${error === '' && 'hidden'}`}
+                                    className={`pot-popup-toolbar-btn ${error === '' ? 'hidden' : ''}`}
                                     onPress={() => {
                                         setError('');
                                         setResult('');
                                         translate();
                                     }}
                                 >
-                                    <GiCycle className='text-[16px]' />
+                                    <GiCycle className='text-[15px]' />
                                 </Button>
                             </Tooltip>
                             {/* available collection service instance */}
@@ -877,6 +891,7 @@ export default function TargetArea(props) {
                                             isIconOnly
                                             variant='light'
                                             size='sm'
+                                            className='pot-popup-toolbar-btn'
                                             onPress={async () => {
                                                 if (
                                                     getServiceSouceType(collectionServiceInstanceName) ===
@@ -939,7 +954,7 @@ export default function TargetArea(props) {
                                         </Button>
                                     );
                                 })}
-                        </ButtonGroup>
+                        </div>
                     </CardFooter>
                 </div>
             </animated.div>

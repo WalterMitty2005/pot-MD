@@ -476,7 +476,11 @@
             }
         },
         "translate": {
+            "title": "翻译",
             "translate": "翻译",
+            "ask_ai": "问 AI",
+            "ask_ai_tip": "打开 AI 问答弹窗",
+            "source_placeholder": "输入要翻译的文本，Enter 翻译，Shift+Enter 换行",
             "add_collection_success": "添加成功",
             "recognizing": "识别中…",
             "speak": "朗读",
@@ -540,7 +544,9 @@
             "new_chat": "新对话",
             "untitled": "未命名对话",
             "no_history": "暂无历史对话",
-            "delete_chat": "删除对话"
+            "delete_chat": "删除对话",
+            "empty_title": "有什么可以帮你？",
+            "empty_hint": "输入问题后按 Enter 发送，Shift+Enter 换行"
         }
     }
 }

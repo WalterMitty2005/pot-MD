@@ -10,8 +10,9 @@ import {
 } from '@nextui-org/react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { writeText } from '@tauri-apps/api/clipboard';
+import { invoke } from '@tauri-apps/api/tauri';
 import { MdContentCopy, MdExpandMore, MdHistory, MdAdd, MdClose } from 'react-icons/md';
-import { AiFillCloseCircle } from 'react-icons/ai';
+import { HiSparkles } from 'react-icons/hi';
 import { BsPinFill, BsArrowUp } from 'react-icons/bs';
 import { TbMarkdown, TbMarkdownOff } from 'react-icons/tb';
 import { useTranslation } from 'react-i18next';
@@ -253,12 +254,34 @@ export default function Ask() {
     // Hotkey pressed while the window is open: keep the conversation, just
     // bring it forward. A new session is created on open, not on every press.
     useEffect(() => {
-        const unlisten = listen('ask_reset', () => {
+        const unlistenReset = listen('ask_reset', () => {
             appWindow.setFocus();
             textAreaRef.current?.focus();
         });
+        const unlistenPrefill = listen('ask_prefill', (event) => {
+            const incoming = typeof event.payload === 'string' ? event.payload.trim() : '';
+            if (incoming) {
+                setQuestion(incoming);
+            }
+            appWindow.setFocus();
+            setTimeout(() => {
+                textAreaRef.current?.focus();
+            }, 30);
+        });
+        // 首次打开窗口时拉取可能存在的预填文本（来自翻译弹窗的「问 AI」按钮）
+        invoke('get_ask_prefill')
+            .then((prefill) => {
+                if (typeof prefill === 'string' && prefill.trim()) {
+                    setQuestion(prefill.trim());
+                    setTimeout(() => {
+                        textAreaRef.current?.focus();
+                    }, 30);
+                }
+            })
+            .catch(() => {});
         return () => {
-            unlisten.then((f) => f());
+            unlistenReset.then((f) => f());
+            unlistenPrefill.then((f) => f());
         };
     }, []);
 
@@ -451,7 +474,12 @@ export default function Ask() {
                 fontSize={appFontSize}
             />
         ) : (
-            <p className='whitespace-pre-wrap text-[13px]'>{text}</p>
+            <p
+                className='whitespace-pre-wrap leading-relaxed text-foreground'
+                style={{ fontSize: `${appFontSize}px` }}
+            >
+                {text}
+            </p>
         );
 
     const titleOf = (s) => {
@@ -475,48 +503,62 @@ export default function Ask() {
         .sort((a, b) => b.updatedAt - a.updatedAt);
 
     return (
-        <div className='bg-background h-screen w-screen flex flex-col'>
+        <div className='pot-popup-shell'>
             <Toaster />
             <div
-                className='fixed top-[5px] left-[5px] right-[5px] h-[30px]'
+                className={`pot-popup-header ${osType === 'Darwin' ? 'justify-end' : ''}`}
                 data-tauri-drag-region='true'
-            />
-            <div className={`h-[32px] w-full flex ${osType === 'Darwin' ? 'justify-end' : 'justify-between'}`}>
-                <Dropdown
-                    placement='bottom-start'
-                    isDisabled={availableInstances.length === 0}
-                >
-                    <DropdownTrigger>
-                        <Button
-                            size='sm'
-                            variant='flat'
-                            className='my-auto ml-[8px] h-[24px] min-w-0 px-[8px] text-[12px] max-w-[150px]'
-                            endContent={<MdExpandMore className='text-[14px] shrink-0' />}
+            >
+                {osType !== 'Darwin' && (
+                    <div className='flex items-center gap-[6px] pl-[2px] min-w-0'>
+                        <span
+                            className='flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-primary/12 text-primary shrink-0'
+                            data-tauri-drag-region='true'
                         >
-                            <span className='truncate'>{currentLabel}</span>
-                        </Button>
-                    </DropdownTrigger>
-                    <DropdownMenu
-                        aria-label={t('ask.switch_model')}
-                        className='max-h-[50vh] overflow-y-auto'
-                        selectionMode='single'
-                        selectedKeys={serviceInstanceKey ? [serviceInstanceKey] : []}
-                        onAction={(key) => {
-                            setServiceInstanceKey(String(key));
-                        }}
-                    >
-                        {availableInstances.map((item) => (
-                            <DropdownItem
-                                key={item.key}
-                                description={item.model || undefined}
+                            <HiSparkles className='text-[13px]' />
+                        </span>
+                        <Dropdown
+                            placement='bottom-start'
+                            isDisabled={availableInstances.length === 0}
+                        >
+                            <DropdownTrigger>
+                                <Button
+                                    size='sm'
+                                    variant='flat'
+                                    className='h-[26px] min-w-0 px-[8px] gap-[3px] rounded-[8px] text-[12px] font-medium max-w-[168px] bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
+                                    endContent={<MdExpandMore className='text-[14px] text-default-400 shrink-0' />}
+                                >
+                                    <span className='truncate'>{currentLabel}</span>
+                                </Button>
+                            </DropdownTrigger>
+                            <DropdownMenu
+                                aria-label={t('ask.switch_model')}
+                                className='max-h-[50vh] overflow-y-auto'
+                                selectionMode='single'
+                                selectedKeys={serviceInstanceKey ? [serviceInstanceKey] : []}
+                                onAction={(key) => {
+                                    setServiceInstanceKey(String(key));
+                                }}
                             >
-                                {item.label}
-                            </DropdownItem>
-                        ))}
-                    </DropdownMenu>
-                </Dropdown>
+                                {availableInstances.map((item) => (
+                                    <DropdownItem
+                                        key={item.key}
+                                        description={item.model || undefined}
+                                    >
+                                        {item.label}
+                                    </DropdownItem>
+                                ))}
+                            </DropdownMenu>
+                        </Dropdown>
+                    </div>
+                )}
 
-                <div className='flex'>
+                <div
+                    className='flex-1 h-full'
+                    data-tauri-drag-region='true'
+                />
+
+                <div className='flex items-center gap-[2px] shrink-0'>
                     <Popover
                         placement='bottom-end'
                         offset={8}
@@ -527,36 +569,36 @@ export default function Ask() {
                             <Button
                                 isIconOnly
                                 size='sm'
-                                variant='flat'
+                                variant='light'
                                 disableAnimation
-                                className='my-auto bg-transparent'
+                                className={`pot-popup-icon-btn ${historyOpen ? '!text-primary !bg-primary/12' : ''}`}
                                 title={t('ask.history')}
                             >
-                                <MdHistory className='text-[18px] text-default-400' />
+                                <MdHistory className='text-[16px]' />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className='p-0 w-[300px]'>
+                        <PopoverContent className='p-0 w-[290px] rounded-[12px] border border-default-200/80 dark:border-white/[0.08] overflow-hidden'>
                             <div className='w-full'>
-                                <div className='px-[12px] py-[8px] text-[12px] text-default-500 border-b border-default-100'>
+                                <div className='px-[12px] py-[8px] text-[12px] font-medium text-default-500 border-b border-default-200/60 dark:border-white/[0.06] bg-content2/40'>
                                     {t('ask.history')}
                                 </div>
-                                <div className='max-h-[320px] overflow-y-auto py-[4px]'>
+                                <div className='max-h-[300px] overflow-y-auto py-[4px]'>
                                     {pastSessions.length === 0 ? (
-                                        <p className='px-[12px] py-[10px] text-[12px] text-default-400'>
+                                        <p className='px-[12px] py-[14px] text-[12px] text-default-400 text-center'>
                                             {t('ask.no_history')}
                                         </p>
                                     ) : (
                                         pastSessions.map((s) => (
                                             <div
                                                 key={s.id}
-                                                className={`group flex items-start gap-[6px] px-[12px] py-[7px] cursor-pointer hover:bg-default-100 ${
-                                                    s.id === activeId ? 'bg-primary-50' : ''
+                                                className={`group flex items-start gap-[6px] mx-[4px] px-[10px] py-[7px] rounded-[8px] cursor-pointer transition-colors hover:bg-default-100/80 dark:hover:bg-white/[0.06] ${
+                                                    s.id === activeId ? 'bg-primary/10 text-primary' : ''
                                                 }`}
                                                 onClick={() => switchSession(s.id)}
                                             >
                                                 <div className='flex-1 min-w-0'>
-                                                    <p className='text-[13px] truncate'>{titleOf(s)}</p>
-                                                    <p className='text-[11px] text-default-400'>
+                                                    <p className='text-[12.5px] font-medium truncate'>{titleOf(s)}</p>
+                                                    <p className='text-[11px] text-default-400 mt-[1px]'>
                                                         {timeOf(s.updatedAt)}
                                                     </p>
                                                 </div>
@@ -583,12 +625,12 @@ export default function Ask() {
                         <Button
                             isIconOnly
                             size='sm'
-                            variant='flat'
+                            variant='light'
                             disableAnimation
-                            className='my-auto bg-transparent'
+                            className='pot-popup-icon-btn'
                             onPress={startNewSession}
                         >
-                            <MdAdd className='text-[18px] text-default-400' />
+                            <MdAdd className='text-[17px]' />
                         </Button>
                     </Tooltip>
 
@@ -596,28 +638,34 @@ export default function Ask() {
                         <Button
                             isIconOnly
                             size='sm'
-                            variant='flat'
+                            variant='light'
                             disableAnimation
-                            className='my-auto bg-transparent'
+                            className={`pot-popup-icon-btn ${
+                                mdActive && messages.some((m) => m.role === 'assistant' && !m.error)
+                                    ? '!text-primary'
+                                    : ''
+                            }`}
                             isDisabled={!messages.some((m) => m.role === 'assistant' && !m.error)}
                             onPress={() => {
                                 setMarkdownForce(!mdActive);
                             }}
                         >
                             {mdActive ? (
-                                <TbMarkdown className='text-[18px] text-default-400' />
+                                <TbMarkdown className='text-[16px]' />
                             ) : (
-                                <TbMarkdownOff className='text-[18px] text-default-400' />
+                                <TbMarkdownOff className='text-[16px]' />
                             )}
                         </Button>
                     </Tooltip>
 
+                    <div className='w-[1px] h-[14px] bg-default-200/80 dark:bg-white/10 mx-[2px]' />
+
                     <Button
                         isIconOnly
                         size='sm'
-                        variant='flat'
+                        variant='light'
                         disableAnimation
-                        className='my-auto bg-transparent'
+                        className={`pot-popup-icon-btn ${pined ? '!text-primary !bg-primary/12' : ''}`}
                         onPress={() => {
                             if (pined) {
                                 appWindow.setAlwaysOnTop(false);
@@ -627,94 +675,116 @@ export default function Ask() {
                             setPined(!pined);
                         }}
                     >
-                        <BsPinFill className={`text-[18px] ${pined ? 'text-primary' : 'text-default-400'}`} />
+                        <BsPinFill className='text-[14px]' />
                     </Button>
                     <Button
                         isIconOnly
                         size='sm'
-                        variant='flat'
+                        variant='light'
                         disableAnimation
-                        className={`my-auto ${osType === 'Darwin' && 'hidden'} bg-transparent`}
+                        className={`pot-popup-icon-btn hover:!text-danger hover:!bg-danger/10 ${
+                            osType === 'Darwin' ? 'hidden' : ''
+                        }`}
                         onPress={() => {
                             void closeWindow();
                         }}
                     >
-                        <AiFillCloseCircle className='text-[18px] text-default-400' />
+                        <MdClose className='text-[16px]' />
                     </Button>
                 </div>
             </div>
 
             <div
                 ref={scrollRef}
-                className='flex-1 px-[8px] pb-[8px] overflow-y-auto'
+                className='flex-1 min-h-0 px-[10px] py-[10px] overflow-y-auto flex flex-col gap-[8px]'
                 onScroll={(e) => {
                     const el = e.currentTarget;
                     stickToBottomRef.current =
                         el.scrollHeight - el.scrollTop - el.clientHeight < 80;
                 }}
             >
-                {messages.map((m, index) =>
-                    m.role === 'user' ? (
-                        <div
-                            key={index}
-                            className='flex justify-end mb-[8px]'
-                        >
-                            <div className='max-w-[86%] bg-primary-50 text-[13px] px-[10px] py-[6px] rounded-[10px] whitespace-pre-wrap select-text'>
-                                {m.content}
-                            </div>
+                {messages.length === 0 ? (
+                    <div className='flex-1 flex flex-col items-center justify-center text-center px-[20px] select-none'>
+                        <div className='w-[42px] h-[42px] rounded-[14px] bg-primary/10 text-primary flex items-center justify-center mb-[10px] border border-primary/15'>
+                            <HiSparkles className='text-[20px]' />
                         </div>
-                    ) : (
-                        <Card
-                            key={index}
-                            shadow='none'
-                            className={`rounded-[10px] mt-[6px] ${m.error ? 'bg-danger-50' : 'bg-content1'}`}
-                        >
-                            <CardBody className={`${m.error ? '' : 'bg-content1'} p-[12px] select-text`}>
-                                {m.error ? (
-                                    <p className='text-[13px] whitespace-pre-wrap select-text'>{m.content}</p>
-                                ) : m.content === '' ? (
-                                    <div className='flex justify-center py-[4px]'>
-                                        <Spinner size='sm' />
-                                    </div>
-                                ) : (
-                                    renderAnswer(m.content)
-                                )}
-                            </CardBody>
-                            {!m.error && m.content !== '' ? (
-                                <CardFooter className='bg-content1 rounded-none rounded-b-[10px] flex justify-end px-[12px] p-[5px]'>
-                                    <Tooltip content={t('ask.copy')}>
-                                        <Button
-                                            isIconOnly
-                                            variant='light'
-                                            size='sm'
-                                            onPress={() => {
-                                                writeText(m.content).then(() => {
-                                                    toast.success(t('common.copy_success'), {
-                                                        style: toastStyle,
+                        <p className='text-[14px] font-semibold text-foreground'>{t('ask.empty_title')}</p>
+                        <p className='text-[12px] text-default-400 mt-[4px]'>{t('ask.empty_hint')}</p>
+                    </div>
+                ) : (
+                    messages.map((m, index) =>
+                        m.role === 'user' ? (
+                            <div
+                                key={index}
+                                className='flex justify-end'
+                            >
+                                <div
+                                    className='max-w-[86%] bg-primary/12 dark:bg-primary/16 border border-primary/20 text-foreground px-[12px] py-[8px] rounded-[12px] rounded-tr-[4px] whitespace-pre-wrap select-text leading-relaxed'
+                                    style={{ fontSize: `${Math.max(appFontSize - 1, 13)}px` }}
+                                >
+                                    {m.content}
+                                </div>
+                            </div>
+                        ) : (
+                            <Card
+                                key={index}
+                                shadow='none'
+                                className={`overflow-hidden ${
+                                    m.error
+                                        ? 'rounded-[12px] border border-danger/30 bg-danger-50/80 dark:bg-danger-50/15'
+                                        : 'pot-popup-card'
+                                }`}
+                            >
+                                <CardBody className='bg-transparent px-[12px] pt-[10px] pb-[8px] select-text'>
+                                    {m.error ? (
+                                        <p className='text-[13px] text-danger whitespace-pre-wrap select-text leading-relaxed'>
+                                            {m.content}
+                                        </p>
+                                    ) : m.content === '' ? (
+                                        <div className='flex justify-center py-[6px]'>
+                                            <Spinner size='sm' />
+                                        </div>
+                                    ) : (
+                                        renderAnswer(m.content)
+                                    )}
+                                </CardBody>
+                                {!m.error && m.content !== '' ? (
+                                    <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex justify-end px-[8px] py-[5px] border-t border-default-200/50 dark:border-white/[0.06]'>
+                                        <Tooltip content={t('ask.copy')}>
+                                            <Button
+                                                isIconOnly
+                                                variant='light'
+                                                size='sm'
+                                                className='pot-popup-toolbar-btn'
+                                                onPress={() => {
+                                                    writeText(m.content).then(() => {
+                                                        toast.success(t('common.copy_success'), {
+                                                            style: toastStyle,
+                                                        });
                                                     });
-                                                });
-                                            }}
-                                        >
-                                            <MdContentCopy className='text-[16px]' />
-                                        </Button>
-                                    </Tooltip>
-                                </CardFooter>
-                            ) : null}
-                        </Card>
+                                                }}
+                                            >
+                                                <MdContentCopy className='text-[15px]' />
+                                            </Button>
+                                        </Tooltip>
+                                    </CardFooter>
+                                ) : null}
+                            </Card>
+                        )
                     )
                 )}
             </div>
 
-            <div className='px-[8px] pb-[8px]'>
+            <div className='px-[10px] pb-[10px] pt-[2px] shrink-0'>
                 <Card
                     shadow='none'
-                    className='bg-content1 rounded-[10px]'
+                    className='pot-popup-input-card'
                 >
-                    <CardBody className='bg-content1 p-[12px] pb-0'>
+                    <CardBody className='bg-transparent px-[12px] pt-[10px] pb-[6px]'>
                         <textarea
                             autoFocus
                             ref={textAreaRef}
-                            className={`text-[${appFontSize}px] bg-content1 resize-none outline-none`}
+                            className='bg-transparent w-full resize-none outline-none leading-relaxed text-foreground placeholder:text-default-400'
                             style={{ fontSize: `${appFontSize}px` }}
                             placeholder={t('ask.placeholder')}
                             value={question}
@@ -722,17 +792,18 @@ export default function Ask() {
                             onChange={(e) => setQuestion(e.target.value)}
                         />
                     </CardBody>
-                    <CardFooter className='bg-content1 rounded-none rounded-b-[10px] flex justify-between px-[12px] p-[5px]'>
-                        <div className='flex justify-start'>
+                    <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-between px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
+                        <div className='flex items-center gap-[2px]'>
                             <Tooltip content={t('ask.clear')}>
                                 <Button
                                     isIconOnly
                                     variant='light'
                                     size='sm'
+                                    className='pot-popup-toolbar-btn'
                                     isDisabled={question === '' && messages.length === 0}
                                     onPress={clearConversation}
                                 >
-                                    <LuDelete className='text-[16px]' />
+                                    <LuDelete className='text-[15px]' />
                                 </Button>
                             </Tooltip>
                         </div>
@@ -742,11 +813,12 @@ export default function Ask() {
                                 size='sm'
                                 color='primary'
                                 variant='flat'
+                                className='w-[28px] h-[28px] min-w-0 rounded-[8px]'
                                 isLoading={loading}
                                 isDisabled={question.trim() === ''}
                                 onPress={ask}
                             >
-                                <BsArrowUp className='text-[16px]' />
+                                <BsArrowUp className='text-[15px]' />
                             </Button>
                         </Tooltip>
                     </CardFooter>

@@ -1,6 +1,7 @@
 use crate::config::get;
 use crate::config::StoreWrapper;
 use crate::error::Error;
+use crate::AskPrefillWrapper;
 use crate::StringWrapper;
 use crate::APP;
 use log::{error, info};
@@ -11,6 +12,12 @@ use tauri::Manager;
 #[tauri::command]
 pub fn get_text(state: tauri::State<StringWrapper>) -> String {
     return state.0.lock().unwrap().to_string();
+}
+
+/// 取出并清空 AI 问答窗口的预填文本，避免重复填充
+#[tauri::command]
+pub fn get_ask_prefill(state: tauri::State<AskPrefillWrapper>) -> String {
+    std::mem::take(&mut *state.0.lock().unwrap())
 }
 
 #[tauri::command]

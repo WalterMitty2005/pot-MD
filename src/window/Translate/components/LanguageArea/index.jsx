@@ -41,15 +41,16 @@ export default function LanguageArea() {
     return (
         <Card
             shadow='none'
-            className='bg-content2 h-[35px] rounded-[10px]'
+            className='pot-popup-card h-[38px]'
         >
-            <CardFooter className='bg-content2 flex justify-between p-0 rounded-[10px]'>
-                <div className='flex'>
+            <CardFooter className='bg-transparent h-full flex items-center justify-between px-[4px] py-0 rounded-[12px]'>
+                <div className='flex-1 flex justify-center min-w-0'>
                     <Dropdown>
                         <DropdownTrigger>
                             <Button
-                                radius='sm'
+                                size='sm'
                                 variant='light'
+                                className='w-full h-[30px] rounded-[8px] text-[12.5px] font-medium text-foreground truncate'
                             >
                                 {t(`languages.${sourceLanguage}`)}
                             </Button>
@@ -68,12 +69,12 @@ export default function LanguageArea() {
                         </DropdownMenu>
                     </Dropdown>
                 </div>
-                <div className='flex'>
+                <div className='flex items-center px-[2px]'>
                     <Button
                         isIconOnly
                         size='sm'
                         variant='light'
-                        className='text-[20px]'
+                        className='w-[28px] h-[28px] min-w-0 rounded-[8px] text-[16px] text-default-500 hover:text-primary hover:bg-primary/10 transition-colors'
                         onPress={async () => {
                             if (sourceLanguage !== 'auto') {
                                 const oldSourceLanguage = sourceLanguage;
@@ -90,7 +91,7 @@ export default function LanguageArea() {
                                     if (targetLanguage === translateSecondLanguage) {
                                         setTargetLanguage(translateTargetLanguage);
                                     } else {
-                                        setTargetLanguage(secondLanguage);
+                                        setTargetLanguage(translateSecondLanguage);
                                     }
                                 }
                             }
@@ -99,12 +100,13 @@ export default function LanguageArea() {
                         <BiTransferAlt />
                     </Button>
                 </div>
-                <div className='flex'>
+                <div className='flex-1 flex justify-center min-w-0'>
                     <Dropdown>
                         <DropdownTrigger>
                             <Button
-                                radius='sm'
+                                size='sm'
                                 variant='light'
+                                className='w-full h-[30px] rounded-[8px] text-[12.5px] font-medium text-foreground truncate'
                             >
                                 {t(`languages.${targetLanguage}`)}
                             </Button>

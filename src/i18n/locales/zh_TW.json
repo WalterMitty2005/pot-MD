@@ -469,7 +469,11 @@
             }
         },
         "translate": {
+            "title": "翻譯",
             "translate": "翻譯",
+            "ask_ai": "問 AI",
+            "ask_ai_tip": "開啟 AI 問答彈窗",
+            "source_placeholder": "輸入要翻譯的文字，Enter 翻譯，Shift+Enter 換行",
             "add_collection_success": "成功加入收藏",
             "recognizing": "辨識中…",
             "speak": "朗讀",
@@ -533,7 +537,9 @@
             "new_chat": "新對話",
             "untitled": "未命名對話",
             "no_history": "尚無歷史對話",
-            "delete_chat": "刪除對話"
+            "delete_chat": "刪除對話",
+            "empty_title": "有什麼可以幫你？",
+            "empty_hint": "輸入問題後按 Enter 送出，Shift+Enter 換行"
         }
     }
 }

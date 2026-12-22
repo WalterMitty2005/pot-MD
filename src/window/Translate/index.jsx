@@ -2,15 +2,18 @@ import { readDir, BaseDirectory, readTextFile, exists } from '@tauri-apps/api/fs
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { appWindow, currentMonitor } from '@tauri-apps/api/window';
 import { appConfigDir, join } from '@tauri-apps/api/path';
-import { convertFileSrc } from '@tauri-apps/api/tauri';
-import { Spacer, Button } from '@nextui-org/react';
-import { AiFillCloseCircle } from 'react-icons/ai';
+import { convertFileSrc, invoke } from '@tauri-apps/api/tauri';
+import { Button, Tooltip } from '@nextui-org/react';
+import { MdClose } from 'react-icons/md';
+import { HiTranslate, HiSparkles } from 'react-icons/hi';
 import React, { useState, useEffect } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { BsPinFill } from 'react-icons/bs';
+import { useTranslation } from 'react-i18next';
+import { useAtomValue } from 'jotai';
 
 import LanguageArea from './components/LanguageArea';
-import SourceArea from './components/SourceArea';
+import SourceArea, { sourceTextAtom } from './components/SourceArea';
 import TargetArea from './components/TargetArea';
 import { osType } from '../../utils/env';
 import { useConfig } from '../../hooks';
@@ -83,6 +86,13 @@ export default function Translate() {
     const [pined, setPined] = useState(false);
     const [pluginList, setPluginList] = useState(null);
     const [serviceInstanceConfigMap, setServiceInstanceConfigMap] = useState(null);
+    const sourceText = useAtomValue(sourceTextAtom);
+    const { t } = useTranslation();
+
+    const handleOpenAsk = () => {
+        const prefill = typeof sourceText === 'string' && sourceText.trim() ? sourceText.trim() : null;
+        void invoke('open_ask_window', { prefill });
+    };
     const reorder = (list, startIndex, endIndex) => {
         const result = Array.from(list);
         const [removed] = result.splice(startIndex, 1);
@@ -230,64 +240,96 @@ export default function Translate() {
 
     return (
         pluginList && (
-            <div
-                className={`bg-background h-screen w-screen ${
-                    osType === 'Linux' && 'rounded-[10px] border-1 border-default-100'
-                }`}
-            >
+            <div className='pot-popup-shell'>
                 <div
-                    className='fixed top-[5px] left-[5px] right-[5px] h-[30px]'
+                    className={`pot-popup-header ${osType === 'Darwin' ? 'justify-end' : ''}`}
                     data-tauri-drag-region='true'
-                />
-                <div className={`h-[35px] w-full flex ${osType === 'Darwin' ? 'justify-end' : 'justify-between'}`}>
-                    <Button
-                        isIconOnly
-                        size='sm'
-                        variant='flat'
-                        disableAnimation
-                        className='my-auto bg-transparent'
-                        onPress={() => {
-                            if (pined) {
-                                if (closeOnBlur) {
-                                    unlisten = listenBlur();
+                >
+                    {osType !== 'Darwin' && (
+                        <div
+                            className='flex items-center gap-[6px] pl-[2px] pointer-events-none'
+                            data-tauri-drag-region='true'
+                        >
+                            <span className='flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-primary/12 text-primary'>
+                                <HiTranslate className='text-[14px]' />
+                            </span>
+                            <span className='text-[13px] font-semibold tracking-tight text-foreground'>
+                                {t('translate.title')}
+                            </span>
+                        </div>
+                    )}
+
+                    <div
+                        className='flex-1 h-full'
+                        data-tauri-drag-region='true'
+                    />
+
+                    <div className='flex items-center gap-[4px]'>
+                        <Tooltip
+                            content={t('translate.ask_ai_tip')}
+                            placement='bottom'
+                            delay={400}
+                        >
+                            <Button
+                                size='sm'
+                                variant='flat'
+                                onPress={handleOpenAsk}
+                                startContent={<HiSparkles className='text-[13px] shrink-0' />}
+                                className='h-[26px] min-w-0 px-[9px] gap-[4px] rounded-[8px] text-[12px] font-medium bg-primary/12 text-primary hover:bg-primary/20 transition-colors'
+                            >
+                                {t('translate.ask_ai')}
+                            </Button>
+                        </Tooltip>
+
+                        <div className='w-[1px] h-[14px] bg-default-200/80 dark:bg-white/10 mx-[2px]' />
+
+                        <Button
+                            isIconOnly
+                            size='sm'
+                            variant='light'
+                            disableAnimation
+                            className={`pot-popup-icon-btn ${pined ? '!text-primary !bg-primary/12' : ''}`}
+                            onPress={() => {
+                                if (pined) {
+                                    if (closeOnBlur) {
+                                        unlisten = listenBlur();
+                                    }
+                                    appWindow.setAlwaysOnTop(false);
+                                } else {
+                                    unlistenBlur();
+                                    appWindow.setAlwaysOnTop(true);
                                 }
-                                appWindow.setAlwaysOnTop(false);
-                            } else {
-                                unlistenBlur();
-                                appWindow.setAlwaysOnTop(true);
-                            }
-                            setPined(!pined);
-                        }}
-                    >
-                        <BsPinFill className={`text-[20px] ${pined ? 'text-primary' : 'text-default-400'}`} />
-                    </Button>
-                    <Button
-                        isIconOnly
-                        size='sm'
-                        variant='flat'
-                        disableAnimation
-                        className={`my-auto ${osType === 'Darwin' && 'hidden'} bg-transparent`}
-                        onPress={() => {
-                            void appWindow.close();
-                        }}
-                    >
-                        <AiFillCloseCircle className='text-[20px] text-default-400' />
-                    </Button>
+                                setPined(!pined);
+                            }}
+                        >
+                            <BsPinFill className='text-[14px]' />
+                        </Button>
+                        <Button
+                            isIconOnly
+                            size='sm'
+                            variant='light'
+                            disableAnimation
+                            className={`pot-popup-icon-btn hover:!text-danger hover:!bg-danger/10 ${
+                                osType === 'Darwin' ? 'hidden' : ''
+                            }`}
+                            onPress={() => {
+                                void appWindow.close();
+                            }}
+                        >
+                            <MdClose className='text-[16px]' />
+                        </Button>
+                    </div>
                 </div>
-                <div className={`${osType === 'Linux' ? 'h-[calc(100vh-37px)]' : 'h-[calc(100vh-35px)]'} px-[8px]`}>
-                    <div className='h-full overflow-y-auto'>
-                        <div>
-                            {serviceInstanceConfigMap !== null && (
-                                <SourceArea
-                                    pluginList={pluginList}
-                                    serviceInstanceConfigMap={serviceInstanceConfigMap}
-                                />
-                            )}
-                        </div>
-                        <div className={`${hideLanguage && 'hidden'}`}>
-                            <LanguageArea />
-                            <Spacer y={2} />
-                        </div>
+
+                <div className='flex-1 min-h-0 px-[10px] py-[10px] overflow-y-auto'>
+                    <div className='flex flex-col gap-[8px]'>
+                        {serviceInstanceConfigMap !== null && (
+                            <SourceArea
+                                pluginList={pluginList}
+                                serviceInstanceConfigMap={serviceInstanceConfigMap}
+                            />
+                        )}
+                        {!hideLanguage && <LanguageArea />}
                         <DragDropContext onDragEnd={onDragEnd}>
                             <Droppable
                                 droppableId='droppable'
@@ -297,6 +339,7 @@ export default function Translate() {
                                     <div
                                         ref={provided.innerRef}
                                         {...provided.droppableProps}
+                                        className='flex flex-col gap-[8px]'
                                     >
                                         {translateServiceInstanceList !== null &&
                                             serviceInstanceConfigMap !== null &&
@@ -325,14 +368,12 @@ export default function Translate() {
                                                                     pluginList={pluginList}
                                                                     serviceInstanceConfigMap={serviceInstanceConfigMap}
                                                                 />
-                                                                <Spacer y={2} />
                                                             </div>
                                                         )}
                                                     </Draggable>
-                                                ) : (
-                                                    <></>
-                                                );
+                                                ) : null;
                                             })}
+                                        {provided.placeholder}
                                     </div>
                                 )}
                             </Droppable>
