@@ -32,6 +32,7 @@ let timer = null;
 export default function SourceArea(props) {
     const { pluginList, serviceInstanceConfigMap } = props;
     const [appFontSize] = useConfig('app_font_size', 16);
+    const popupFontSize = (Number(appFontSize) || 16) + 2;
     const [sourceText, setSourceText, syncSourceText] = useSyncAtom(sourceTextAtom);
     const [detectLanguage, setDetectLanguage] = useAtom(detectLanguageAtom);
     const [incrementalTranslate] = useConfig('incremental_translate', false);
@@ -375,7 +376,7 @@ export default function SourceArea(props) {
                         autoFocus
                         ref={textAreaRef}
                         className='bg-transparent w-full resize-none outline-none leading-relaxed text-foreground placeholder:text-default-400'
-                        style={{ fontSize: `${appFontSize}px` }}
+                        style={{ fontSize: `${popupFontSize}px` }}
                         placeholder={t('translate.source_placeholder')}
                         value={sourceText}
                         onKeyDown={keyDown}
@@ -400,7 +401,7 @@ export default function SourceArea(props) {
                                     });
                                 }}
                             >
-                                <HiOutlineVolumeUp className='text-[15px]' />
+                                <HiOutlineVolumeUp className='text-[16px]' />
                             </Button>
                         </Tooltip>
                         <Tooltip content={t('translate.copy')}>
@@ -415,7 +416,7 @@ export default function SourceArea(props) {
                                     });
                                 }}
                             >
-                                <MdContentCopy className='text-[15px]' />
+                                <MdContentCopy className='text-[16px]' />
                             </Button>
                         </Tooltip>
                         <Tooltip content={t('translate.delete_newline')}>
@@ -432,7 +433,7 @@ export default function SourceArea(props) {
                                     });
                                 }}
                             >
-                                <MdSmartButton className='text-[15px]' />
+                                <MdSmartButton className='text-[16px]' />
                             </Button>
                         </Tooltip>
                         <Tooltip content={t('common.clear')}>
@@ -446,7 +447,7 @@ export default function SourceArea(props) {
                                     setSourceText('');
                                 }}
                             >
-                                <LuDelete className='text-[15px]' />
+                                <LuDelete className='text-[16px]' />
                             </Button>
                         </Tooltip>
                         {detectLanguage !== '' && (
@@ -454,7 +455,7 @@ export default function SourceArea(props) {
                                 size='sm'
                                 color='primary'
                                 variant='flat'
-                                className='ml-[4px] h-[22px] text-[11px] font-medium'
+                                className='ml-[4px] h-[24px] text-[12.5px] font-medium'
                             >
                                 {t(`languages.${detectLanguage}`)}
                             </Chip>
@@ -466,14 +467,14 @@ export default function SourceArea(props) {
                             color='primary'
                             variant='flat'
                             isIconOnly
-                            className='w-[28px] h-[28px] min-w-0 rounded-[8px]'
+                            className='w-[30px] h-[30px] min-w-0 rounded-[8px]'
                             onPress={() => {
                                 detect_language(sourceText).then(() => {
                                     syncSourceText();
                                 });
                             }}
                         >
-                            <HiTranslate className='text-[15px]' />
+                            <HiTranslate className='text-[16px]' />
                         </Button>
                     </Tooltip>
                 </CardFooter>

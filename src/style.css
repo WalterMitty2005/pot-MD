@@ -23,7 +23,7 @@ html {
     }
 
     .pot-popup-header {
-        @apply relative h-[40px] shrink-0 w-full flex items-center justify-between px-[10px] border-b border-default-200/60 dark:border-white/[0.06] bg-content1/85 dark:bg-content1/80 backdrop-blur-md select-none;
+        @apply relative h-[42px] shrink-0 w-full flex items-center justify-between px-[10px] border-b border-default-200/60 dark:border-white/[0.06] bg-content1/85 dark:bg-content1/80 backdrop-blur-md select-none;
     }
 
     .pot-popup-card {
@@ -35,11 +35,11 @@ html {
     }
 
     .pot-popup-icon-btn {
-        @apply w-[28px] h-[28px] min-w-0 rounded-[8px] bg-transparent text-default-500 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
+        @apply w-[30px] h-[30px] min-w-0 rounded-[8px] bg-transparent text-default-500 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
     }
 
     .pot-popup-toolbar-btn {
-        @apply w-[26px] h-[26px] min-w-0 rounded-[7px] bg-transparent text-default-400 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
+        @apply w-[28px] h-[28px] min-w-0 rounded-[7px] bg-transparent text-default-400 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
     }
 }
 

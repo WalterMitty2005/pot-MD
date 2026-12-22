@@ -6,8 +6,9 @@ import { MdContentCopy } from 'react-icons/md';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api';
 import { atom, useAtom } from 'jotai';
+import toast, { Toaster } from 'react-hot-toast';
 
-import { useConfig } from '../../../hooks';
+import { useConfig, useToastStyle } from '../../../hooks';
 
 export const base64Atom = atom('');
 let unlisten = null;
@@ -17,6 +18,7 @@ export default function ImageArea() {
     const [base64, setBase64] = useAtom(base64Atom);
     const imgRef = useRef();
     const { t } = useTranslation();
+    const toastStyle = useToastStyle();
     const load_img = () => {
         invoke('get_base64').then((v) => {
             setBase64(v);
@@ -46,30 +48,34 @@ export default function ImageArea() {
     return (
         <Card
             shadow='none'
-            className='bg-content1 h-full ml-[12px] mr-[6px]'
-            radius='10'
+            className='pot-popup-card overflow-hidden h-full flex flex-col'
         >
-            <CardBody className='bg-content1 h-full p-0'>
+            <Toaster />
+            <CardBody className='bg-content2/35 dark:bg-content2/40 flex-1 min-h-0 p-[10px] flex items-center justify-center overflow-hidden'>
                 {base64 !== '' && (
                     <img
                         ref={imgRef}
                         draggable={false}
-                        className='object-contain h-full w-full'
+                        className='object-contain max-h-full max-w-full rounded-[8px]'
                         src={'data:image/png;base64,' + base64}
                     />
                 )}
             </CardBody>
-            <CardFooter className='bg-content1 flex justify-start px-[12px]'>
+            <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-start px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
                 <Tooltip content={t('recognize.copy_img')}>
                     <Button
                         isIconOnly
                         size='sm'
                         variant='light'
+                        className='pot-popup-toolbar-btn'
+                        isDisabled={base64 === ''}
                         onPress={async () => {
+                            if (!imgRef.current) return;
                             await invoke('copy_img', {
                                 width: imgRef.current.naturalWidth,
                                 height: imgRef.current.naturalHeight,
                             });
+                            toast.success(t('common.copy_success'), { style: toastStyle });
                         }}
                     >
                         <MdContentCopy className='text-[16px]' />

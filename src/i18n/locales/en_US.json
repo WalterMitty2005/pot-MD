@@ -532,6 +532,7 @@
             "title": "Ask AI",
             "placeholder": "Ask a question. Enter to send, Shift+Enter for a new line",
             "send": "Send",
+            "stop": "Stop generating",
             "clear": "Clear",
             "copy": "Copy answer",
             "no_service": "No AI service configured. Add OpenAI / Ollama / ChatGLM / GeminiPro under Services first.",

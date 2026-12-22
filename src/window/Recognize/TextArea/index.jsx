@@ -1,8 +1,9 @@
-import { Card, CardBody, CardFooter, Button, Skeleton, ButtonGroup, Tooltip } from '@nextui-org/react';
+import { Card, CardBody, CardFooter, Button, Skeleton, Tooltip } from '@nextui-org/react';
 import { sendNotification } from '@tauri-apps/api/notification';
 import { writeText } from '@tauri-apps/api/clipboard';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import React, { useEffect, useState } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
 import { CgSpaceBetween } from 'react-icons/cg';
 import { MdContentCopy } from 'react-icons/md';
 import { MdSmartButton } from 'react-icons/md';
@@ -15,7 +16,7 @@ import { getServiceName, getServiceSouceType, ServiceSourceType } from '../../..
 import { currentServiceInstanceKeyAtom, languageAtom, recognizeFlagAtom } from '../ControlArea';
 import { invoke_plugin } from '../../../utils/invoke_plugin';
 import * as builtinServices from '../../../services/recognize';
-import { useConfig } from '../../../hooks';
+import { useConfig, useToastStyle } from '../../../hooks';
 import { base64Atom } from '../ImageArea';
 import { pluginListAtom } from '..';
 
@@ -29,6 +30,7 @@ export default function TextArea(props) {
     const [hideWindow] = useConfig('recognize_hide_window', false);
     const [markdownRender] = useConfig('recognize_markdown_render', true);
     const [appFontSize] = useConfig('app_font_size', 16);
+    const popupFontSize = (Number(appFontSize) || 16) + 2;
     const recognizeFlag = useAtomValue(recognizeFlagAtom);
     const currentServiceInstanceKey = useAtomValue(currentServiceInstanceKeyAtom);
     const language = useAtomValue(languageAtom);
@@ -38,6 +40,7 @@ export default function TextArea(props) {
     const [error, setError] = useState('');
     const [markdownForce, setMarkdownForce] = useState(null);
     const pluginList = useAtomValue(pluginListAtom);
+    const toastStyle = useToastStyle();
     const { t } = useTranslation();
 
     // whether to render the recognized text with the Markdown renderer.
@@ -147,12 +150,12 @@ export default function TextArea(props) {
     return (
         <Card
             shadow='none'
-            className='bg-content1 h-full ml-[6px] mr-[12px]'
-            radius='10'
+            className='pot-popup-input-card overflow-hidden h-full flex flex-col'
         >
-            <CardBody className='bg-content1 p-0 h-full'>
+            <Toaster />
+            <CardBody className='bg-transparent flex-1 min-h-0 px-[12px] pt-[10px] pb-[8px] overflow-y-auto'>
                 {loading ? (
-                    <div className='space-y-3 m-[12px]'>
+                    <div className='space-y-3 py-[4px]'>
                         <Skeleton className='w-3/5 rounded-lg'>
                             <div className='h-3 w-3/5 rounded-lg bg-default-200'></div>
                         </Skeleton>
@@ -167,16 +170,17 @@ export default function TextArea(props) {
                     <>
                         {text &&
                             (useMarkdown ? (
-                                <div className='m-[12px] mb-0 h-full overflow-y-auto'>
+                                <div className='h-full overflow-y-auto'>
                                     <Markdown
                                         text={text}
-                                        fontSize={appFontSize}
+                                        fontSize={popupFontSize}
                                     />
                                 </div>
                             ) : (
                                 <textarea
                                     value={text}
-                                    className='bg-content1 h-full m-[12px] mb-0 resize-none focus:outline-none'
+                                    className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-foreground'
+                                    style={{ fontSize: `${popupFontSize}px` }}
                                     onChange={(e) => {
                                         setText(e.target.value);
                                     }}
@@ -186,7 +190,8 @@ export default function TextArea(props) {
                             <textarea
                                 value={error}
                                 readOnly
-                                className='bg-content1 h-full m-[12px] mb-0 resize-none focus:outline-none text-red-500'
+                                className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-danger'
+                                style={{ fontSize: `${popupFontSize}px` }}
                                 onChange={(e) => {
                                     setText(e.target.value);
                                 }}
@@ -195,15 +200,19 @@ export default function TextArea(props) {
                     </>
                 )}
             </CardBody>
-            <CardFooter className='bg-content1 flex justify-start px-[12px]'>
-                <ButtonGroup>
+            <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-start px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
+                <div className='flex items-center gap-[2px]'>
                     <Tooltip content={t('recognize.copy_text')}>
                         <Button
                             isIconOnly
                             size='sm'
                             variant='light'
+                            className='pot-popup-toolbar-btn'
+                            isDisabled={!text}
                             onPress={() => {
-                                writeText(text);
+                                writeText(text).then(() => {
+                                    toast.success(t('common.copy_success'), { style: toastStyle });
+                                });
                             }}
                         >
                             <MdContentCopy className='text-[16px]' />
@@ -218,6 +227,7 @@ export default function TextArea(props) {
                             isIconOnly
                             size='sm'
                             variant='light'
+                            className='pot-popup-toolbar-btn'
                             isDisabled={!text || markdownRender === false}
                             onPress={() => {
                                 setMarkdownForce(!useMarkdown);
@@ -235,6 +245,8 @@ export default function TextArea(props) {
                             isIconOnly
                             variant='light'
                             size='sm'
+                            className='pot-popup-toolbar-btn'
+                            isDisabled={!text}
                             onPress={() => {
                                 setText(text.replace(/\-\s+/g, '').replace(/\s+/g, ' '));
                             }}
@@ -247,6 +259,8 @@ export default function TextArea(props) {
                             isIconOnly
                             variant='light'
                             size='sm'
+                            className='pot-popup-toolbar-btn'
+                            isDisabled={!text}
                             onPress={() => {
                                 setText(text.replaceAll(' ', ''));
                             }}
@@ -254,7 +268,7 @@ export default function TextArea(props) {
                             <CgSpaceBetween className='text-[16px]' />
                         </Button>
                     </Tooltip>
-                </ButtonGroup>
+                </div>
             </CardFooter>
         </Card>
     );

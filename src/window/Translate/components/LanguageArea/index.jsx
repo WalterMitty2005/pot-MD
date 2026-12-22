@@ -41,7 +41,7 @@ export default function LanguageArea() {
     return (
         <Card
             shadow='none'
-            className='pot-popup-card h-[38px]'
+            className='pot-popup-card h-[40px]'
         >
             <CardFooter className='bg-transparent h-full flex items-center justify-between px-[4px] py-0 rounded-[12px]'>
                 <div className='flex-1 flex justify-center min-w-0'>
@@ -50,7 +50,7 @@ export default function LanguageArea() {
                             <Button
                                 size='sm'
                                 variant='light'
-                                className='w-full h-[30px] rounded-[8px] text-[12.5px] font-medium text-foreground truncate'
+                                className='w-full h-[32px] rounded-[8px] text-[14px] font-medium text-foreground truncate'
                             >
                                 {t(`languages.${sourceLanguage}`)}
                             </Button>
@@ -74,7 +74,7 @@ export default function LanguageArea() {
                         isIconOnly
                         size='sm'
                         variant='light'
-                        className='w-[28px] h-[28px] min-w-0 rounded-[8px] text-[16px] text-default-500 hover:text-primary hover:bg-primary/10 transition-colors'
+                        className='w-[30px] h-[30px] min-w-0 rounded-[8px] text-[17px] text-default-500 hover:text-primary hover:bg-primary/10 transition-colors'
                         onPress={async () => {
                             if (sourceLanguage !== 'auto') {
                                 const oldSourceLanguage = sourceLanguage;
@@ -106,7 +106,7 @@ export default function LanguageArea() {
                             <Button
                                 size='sm'
                                 variant='light'
-                                className='w-full h-[30px] rounded-[8px] text-[12.5px] font-medium text-foreground truncate'
+                                className='w-full h-[32px] rounded-[8px] text-[14px] font-medium text-foreground truncate'
                             >
                                 {t(`languages.${targetLanguage}`)}
                             </Button>

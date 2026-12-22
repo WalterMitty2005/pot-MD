@@ -6,7 +6,7 @@ import { convertFileSrc, invoke } from '@tauri-apps/api/tauri';
 import { Button, Tooltip } from '@nextui-org/react';
 import { MdClose } from 'react-icons/md';
 import { HiTranslate, HiSparkles } from 'react-icons/hi';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { BsPinFill } from 'react-icons/bs';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { useAtomValue } from 'jotai';
 import LanguageArea from './components/LanguageArea';
 import SourceArea, { sourceTextAtom } from './components/SourceArea';
 import TargetArea from './components/TargetArea';
+import { getWindowSelectedText } from '../../utils/selection';
 import { osType } from '../../utils/env';
 import { useConfig } from '../../hooks';
 import { store } from '../../utils/store';
@@ -88,9 +89,19 @@ export default function Translate() {
     const [serviceInstanceConfigMap, setServiceInstanceConfigMap] = useState(null);
     const sourceText = useAtomValue(sourceTextAtom);
     const { t } = useTranslation();
+    // 在按钮按下瞬间提前捕获选区，避免按钮获焦导致选区被清空
+    const selectedTextRef = useRef('');
+
+    const captureSelection = (e) => {
+        selectedTextRef.current = getWindowSelectedText();
+        e.preventDefault();
+    };
 
     const handleOpenAsk = () => {
-        const prefill = typeof sourceText === 'string' && sourceText.trim() ? sourceText.trim() : null;
+        const selected = selectedTextRef.current || getWindowSelectedText();
+        selectedTextRef.current = '';
+        const fallback = typeof sourceText === 'string' && sourceText.trim() ? sourceText.trim() : null;
+        const prefill = selected || fallback;
         void invoke('open_ask_window', { prefill });
     };
     const reorder = (list, startIndex, endIndex) => {
@@ -247,13 +258,13 @@ export default function Translate() {
                 >
                     {osType !== 'Darwin' && (
                         <div
-                            className='flex items-center gap-[6px] pl-[2px] pointer-events-none'
+                            className='flex items-center gap-[7px] pl-[2px] pointer-events-none'
                             data-tauri-drag-region='true'
                         >
-                            <span className='flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-primary/12 text-primary'>
-                                <HiTranslate className='text-[14px]' />
+                            <span className='flex items-center justify-center w-[24px] h-[24px] rounded-[7px] bg-primary/12 text-primary'>
+                                <HiTranslate className='text-[15px]' />
                             </span>
-                            <span className='text-[13px] font-semibold tracking-tight text-foreground'>
+                            <span className='text-[15px] font-semibold tracking-tight text-foreground'>
                                 {t('translate.title')}
                             </span>
                         </div>
@@ -273,9 +284,10 @@ export default function Translate() {
                             <Button
                                 size='sm'
                                 variant='flat'
+                                onMouseDown={captureSelection}
                                 onPress={handleOpenAsk}
-                                startContent={<HiSparkles className='text-[13px] shrink-0' />}
-                                className='h-[26px] min-w-0 px-[9px] gap-[4px] rounded-[8px] text-[12px] font-medium bg-primary/12 text-primary hover:bg-primary/20 transition-colors'
+                                startContent={<HiSparkles className='text-[15px] shrink-0' />}
+                                className='h-[28px] min-w-0 px-[10px] gap-[4px] rounded-[8px] text-[13.5px] font-medium bg-primary/12 text-primary hover:bg-primary/20 transition-colors'
                             >
                                 {t('translate.ask_ai')}
                             </Button>
@@ -302,7 +314,7 @@ export default function Translate() {
                                 setPined(!pined);
                             }}
                         >
-                            <BsPinFill className='text-[14px]' />
+                            <BsPinFill className='text-[15px]' />
                         </Button>
                         <Button
                             isIconOnly
@@ -316,7 +328,7 @@ export default function Translate() {
                                 void appWindow.close();
                             }}
                         >
-                            <MdClose className='text-[16px]' />
+                            <MdClose className='text-[17px]' />
                         </Button>
                     </div>
                 </div>

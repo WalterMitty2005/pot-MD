@@ -55,7 +55,7 @@ export default function App() {
                 if (e.key.startsWith('F') && e.key.length > 1) {
                     e.preventDefault();
                 }
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' && appWindow.label !== 'ask') {
                     await appWindow.close();
                 }
             });
@@ -68,7 +68,7 @@ export default function App() {
                 if (e.key.startsWith('F') && e.key.length > 1) {
                     e.preventDefault();
                 }
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' && appWindow.label !== 'ask') {
                     await appWindow.close();
                 }
             });

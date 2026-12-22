@@ -2,7 +2,7 @@ import { fetch, Body } from '@tauri-apps/api/http';
 import { Language } from './info';
 
 export async function translate(text, from, to, options = {}) {
-    const { config, setResult, detect } = options;
+    const { config, setResult, detect, signal } = options;
 
     let { apiKey, stream, promptList, requestPath } = config;
     if (!requestPath) {
@@ -63,6 +63,7 @@ export async function translate(text, from, to, options = {}) {
             method: 'POST',
             headers: headers,
             body: JSON.stringify(body),
+            signal,
         });
         if (res.ok) {
             let target = '';

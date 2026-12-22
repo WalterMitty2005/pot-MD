@@ -3,7 +3,7 @@ import * as jose from 'jose';
 import { info } from 'tauri-plugin-log-api';
 
 export async function translate(text, from, to, options = {}) {
-    const { config, setResult, detect } = options;
+    const { config, setResult, detect, signal } = options;
 
     let { model, apiKey, promptList } = config;
 
@@ -53,6 +53,7 @@ export async function translate(text, from, to, options = {}) {
             method: 'POST',
             headers: headers,
             body: JSON.stringify(body),
+            signal,
         });
         if (!response.ok) {
             throw new Error(`Http Request Error\nHttp Status: ${response.status}\n${await response.text()}`);

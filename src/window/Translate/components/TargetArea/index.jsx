@@ -65,6 +65,7 @@ export default function TargetArea(props) {
     }
 
     const [appFontSize] = useConfig('app_font_size', 16);
+    const popupFontSize = (Number(appFontSize) || 16) + 2;
     const [markdownRender] = useConfig('translate_markdown_render', true);
     const [markdownForce, setMarkdownForce] = useState(null);
     const [collectionServiceList] = useConfig('collection_service_list', []);
@@ -405,7 +406,7 @@ export default function TargetArea(props) {
         >
             <Toaster />
             <CardHeader
-                className={`flex items-center justify-between py-0 px-[6px] bg-content2/60 dark:bg-content2/70 h-[36px] ${
+                className={`flex items-center justify-between py-0 px-[6px] bg-content2/60 dark:bg-content2/70 h-[38px] ${
                     hide
                         ? 'rounded-[12px]'
                         : 'rounded-t-[12px] border-b border-default-200/50 dark:border-white/[0.06]'
@@ -419,7 +420,7 @@ export default function TargetArea(props) {
                             <Button
                                 size='sm'
                                 variant='light'
-                                className='h-[28px] px-[6px] gap-[6px] rounded-[8px] text-[12.5px] font-medium text-foreground bg-transparent hover:bg-default-100/70 dark:hover:bg-white/[0.06]'
+                                className='h-[30px] px-[6px] gap-[6px] rounded-[8px] text-[14px] font-medium text-foreground bg-transparent hover:bg-default-100/70 dark:hover:bg-white/[0.06]'
                                 startContent={
                                     whetherPluginService(currentTranslateServiceInstanceKey) ? (
                                         <img
@@ -511,7 +512,7 @@ export default function TargetArea(props) {
                             size='sm'
                             variant='flat'
                             color='primary'
-                            className='h-[24px] min-w-0 px-[8px] rounded-[7px] text-[11.5px] font-medium'
+                            className='h-[26px] min-w-0 px-[9px] rounded-[7px] text-[13px] font-medium'
                             onPress={() => {
                                 translate();
                             }}
@@ -527,9 +528,9 @@ export default function TargetArea(props) {
                         onPress={() => setHide(!hide)}
                     >
                         {hide ? (
-                            <BiExpandVertical className='text-[15px]' />
+                            <BiExpandVertical className='text-[16px]' />
                         ) : (
-                            <BiCollapseVertical className='text-[15px]' />
+                            <BiCollapseVertical className='text-[16px]' />
                         )}
                     </Button>
                 </div>
@@ -542,19 +543,19 @@ export default function TargetArea(props) {
                             useMarkdown ? (
                                 <Markdown
                                     text={result}
-                                    fontSize={appFontSize}
+                                    fontSize={popupFontSize}
                                 />
                             ) : (
                                 <textarea
                                     ref={textAreaRef}
                                     className='h-0 w-full resize-none bg-transparent select-text outline-none leading-relaxed text-foreground'
-                                    style={{ fontSize: `${appFontSize}px` }}
+                                    style={{ fontSize: `${popupFontSize}px` }}
                                     readOnly
                                     value={result}
                                 />
                             )
                         ) : (
-                            <div>
+                            <div style={{ fontSize: `${popupFontSize}px` }}>
                                 {result['pronunciations'] &&
                                     result['pronunciations'].map((pronunciation) => {
                                         return (
@@ -668,7 +669,8 @@ export default function TargetArea(props) {
                                 return (
                                     <p
                                         key={v}
-                                        className={`text-[${appFontSize}px] text-red-500`}
+                                        className='text-red-500'
+                                        style={{ fontSize: `${popupFontSize}px` }}
                                     >
                                         {v}
                                     </p>
@@ -698,7 +700,7 @@ export default function TargetArea(props) {
                                         });
                                     }}
                                 >
-                                    <HiOutlineVolumeUp className='text-[15px]' />
+                                    <HiOutlineVolumeUp className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                             {/* copy button */}
@@ -715,7 +717,7 @@ export default function TargetArea(props) {
                                         });
                                     }}
                                 >
-                                    <MdContentCopy className='text-[15px]' />
+                                    <MdContentCopy className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                             {/* markdown view toggle */}
@@ -737,9 +739,9 @@ export default function TargetArea(props) {
                                     }}
                                 >
                                     {useMarkdown ? (
-                                        <TbMarkdownOff className='text-[15px]' />
+                                        <TbMarkdownOff className='text-[16px]' />
                                     ) : (
-                                        <TbMarkdown className='text-[15px]' />
+                                        <TbMarkdown className='text-[16px]' />
                                     )}
                                 </Button>
                             </Tooltip>
@@ -863,7 +865,7 @@ export default function TargetArea(props) {
                                         }
                                     }}
                                 >
-                                    <TbTransformFilled className='text-[15px]' />
+                                    <TbTransformFilled className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                             {/* error retry button */}
@@ -879,7 +881,7 @@ export default function TargetArea(props) {
                                         translate();
                                     }}
                                 >
-                                    <GiCycle className='text-[15px]' />
+                                    <GiCycle className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                             {/* available collection service instance */}

@@ -2,7 +2,7 @@ import { Language } from './info';
 import { Ollama } from 'ollama/browser';
 
 export async function translate(text, from, to, options = {}) {
-    const { config, setResult, detect } = options;
+    const { config, setResult, detect, signal } = options;
 
     let { stream, promptList, requestPath, model } = config;
 
@@ -13,6 +13,9 @@ export async function translate(text, from, to, options = {}) {
         requestPath = requestPath.slice(0, -1);
     }
     const ollama = new Ollama({ host: requestPath });
+    if (signal) {
+        signal.addEventListener('abort', () => ollama.abort(), { once: true });
+    }
 
     promptList = promptList.map((item) => {
         return {

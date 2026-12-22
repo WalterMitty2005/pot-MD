@@ -13,7 +13,7 @@ import { writeText } from '@tauri-apps/api/clipboard';
 import { invoke } from '@tauri-apps/api/tauri';
 import { MdContentCopy, MdExpandMore, MdHistory, MdAdd, MdClose } from 'react-icons/md';
 import { HiSparkles } from 'react-icons/hi';
-import { BsPinFill, BsArrowUp } from 'react-icons/bs';
+import { BsPinFill, BsArrowUp, BsStopFill } from 'react-icons/bs';
 import { TbMarkdown, TbMarkdownOff } from 'react-icons/tb';
 import { useTranslation } from 'react-i18next';
 import { LuDelete } from 'react-icons/lu';
@@ -66,6 +66,7 @@ export default function Ask() {
     const [markdownForce, setMarkdownForce] = useState(null);
 
     const [appFontSize] = useConfig('app_font_size', 16);
+    const popupFontSize = (Number(appFontSize) || 16) + 2;
     const [markdownRender] = useConfig('ask_markdown_render', true);
     const [alwaysOnTop] = useConfig('translate_always_on_top', false);
     const [preferredInstance] = useConfig('ask_service_instance', '');
@@ -77,6 +78,7 @@ export default function Ask() {
     // Bumped on every ask so a slow earlier request cannot overwrite the
     // answer of a newer one (same guard the translate cards use).
     const askIdRef = useRef(0);
+    const abortControllerRef = useRef(null);
 
     // Restore history and open a fresh session. "Every open is a new page":
     // the previous conversation stays in the history list untouched.
@@ -170,39 +172,78 @@ export default function Ask() {
         return () => clearTimeout(timer);
     }, [sessions, hydrated]);
 
-    // Remember where the window was left. Same approach as the translate
-    // window: store logical coordinates, so a DPI change does not shift it.
-    const saveWindowPosition = async () => {
+    // 记住窗口退出时的位置与大小（统一存逻辑像素，适配不同 DPI）
+    const saveWindowBounds = async () => {
         try {
-            const position = await appWindow.outerPosition();
-            const monitor = await currentMonitor();
+            const [position, size, monitor] = await Promise.all([
+                appWindow.outerPosition(),
+                appWindow.outerSize(),
+                currentMonitor(),
+            ]);
             if (!monitor) return;
-            const logical = position.toLogical(monitor.scaleFactor);
-            await store.set('ask_window_position_x', parseInt(logical.x));
-            await store.set('ask_window_position_y', parseInt(logical.y));
+            const factor = monitor.scaleFactor;
+            const logicalPos = position.toLogical(factor);
+            const logicalSize = size.toLogical(factor);
+            await store.set('ask_window_position_x', Math.round(logicalPos.x));
+            await store.set('ask_window_position_y', Math.round(logicalPos.y));
+            // 仅在有效尺寸范围内写入，避免最小化或异常瞬间覆盖
+            const w = Math.round(logicalSize.width);
+            const h = Math.round(logicalSize.height);
+            if (w >= 260 && h >= 220) {
+                await store.set('ask_window_width', w);
+                await store.set('ask_window_height', h);
+            }
             await store.save();
+            await invoke('reload_store');
         } catch {
-            // Position is a convenience; never surface errors for it.
+            // 窗口几何信息属于便利性记忆，不向上抛出错误
         }
     };
 
+    const closingRef = useRef(false);
+
+    // 拖动与缩放时防抖落盘
     useEffect(() => {
         let timer = null;
-        const unlisten = listen('tauri://move', () => {
+        const scheduleSave = () => {
             if (timer) clearTimeout(timer);
-            timer = setTimeout(saveWindowPosition, 120);
+            timer = setTimeout(saveWindowBounds, 120);
+        };
+        const unlistenMove = listen('tauri://move', scheduleSave);
+        const unlistenResize = listen('tauri://resize', scheduleSave);
+        // 拦截所有关闭途径（含 Alt+F4 / 系统关闭），确保退出前完成位置、大小与会话持久化
+        const unlistenClose = appWindow.onCloseRequested(async (event) => {
+            if (closingRef.current) return;
+            event.preventDefault();
+            closingRef.current = true;
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
+            await Promise.all([saveWindowBounds(), persistSessions(sessionsRef.current).catch(() => {})]);
+            await appWindow.close();
         });
+        // 窗口内任意焦点位置按 Escape 均先保存位置与大小再关闭
+        const onWindowKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                void closeWindow();
+            }
+        };
+        window.addEventListener('keydown', onWindowKeyDown);
         return () => {
             if (timer) clearTimeout(timer);
-            unlisten.then((f) => f());
+            unlistenMove.then((f) => f());
+            unlistenResize.then((f) => f());
+            unlistenClose.then((f) => f());
+            window.removeEventListener('keydown', onWindowKeyDown);
         };
     }, []);
 
-    // Flush the position before the window goes away: dragging and immediately
-    // closing would otherwise land inside the debounce window and be lost.
-    // The session list is flushed for the same reason.
+    // 关闭按钮与 Esc 统一走同一关闭流程，确保位置、大小与会话立即落盘
     const closeWindow = async () => {
-        await Promise.all([saveWindowPosition(), persistSessions(sessionsRef.current).catch(() => {})]);
+        if (closingRef.current) return;
+        closingRef.current = true;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
+        await Promise.all([saveWindowBounds(), persistSessions(sessionsRef.current).catch(() => {})]);
         void appWindow.close();
     };
 
@@ -337,6 +378,9 @@ export default function Ask() {
         }
 
         const id = ++askIdRef.current;
+        abortControllerRef.current?.abort();
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
         // Replay the retained turns, then the new question.
         const turns = [...trimHistory(messages, ASK_HISTORY_LIMIT), { role: 'user', content: q }];
 
@@ -358,15 +402,38 @@ export default function Ask() {
             await service.translate(q, 'auto', 'auto', {
                 config: buildAskConfig(instanceConfig, serviceName, turns),
                 detect: 'auto',
+                signal: controller.signal,
                 setResult: (v) => replaceLastAnswer(id, cleanAnswer(v)),
             }).then((v) => replaceLastAnswer(id, cleanAnswer(v)));
         } catch (e) {
+            // 用户主动停止生成时静默结束，不写入错误气泡
+            if (controller.signal.aborted || askIdRef.current !== id) {
+                return;
+            }
             failLastAnswer(id, e?.toString?.() ?? String(e));
         } finally {
+            if (abortControllerRef.current === controller) {
+                abortControllerRef.current = null;
+            }
             if (askIdRef.current === id) {
                 setLoading(false);
             }
         }
+    };
+
+    // 手动暂停/停止当前 AI 生成：中断底层流式请求并保留已输出内容
+    const stopAsk = () => {
+        askIdRef.current += 1;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
+        setLoading(false);
+        setMessages((prev) => {
+            const last = prev[prev.length - 1];
+            if (last && last.role === 'assistant' && !last.error && last.content === '') {
+                return prev.slice(0, -1);
+            }
+            return prev;
+        });
     };
 
     const keyDown = (e) => {
@@ -381,6 +448,8 @@ export default function Ask() {
 
     const startNewSession = () => {
         askIdRef.current += 1;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
         const fresh = { id: newId(), title: '', updatedAt: Date.now(), messages: [] };
         // Drop the current session if it never got a message.
         setSessions((prev) => [fresh, ...prev.filter((s) => sessionMessages(s).length > 0)]);
@@ -397,6 +466,8 @@ export default function Ask() {
     // the blank page you are on, and nothing in the history is touched.
     const clearConversation = () => {
         askIdRef.current += 1;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
         setLoading(false);
         setMessages([]);
         setQuestion('');
@@ -412,6 +483,8 @@ export default function Ask() {
         const target = sessions.find((s) => s.id === id);
         if (!target) return;
         askIdRef.current += 1;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
         setLoading(false);
         setActiveId(id);
         setMessages(sessionMessages(target));
@@ -471,12 +544,12 @@ export default function Ask() {
         mdActive ? (
             <Markdown
                 text={text}
-                fontSize={appFontSize}
+                fontSize={popupFontSize}
             />
         ) : (
             <p
                 className='whitespace-pre-wrap leading-relaxed text-foreground'
-                style={{ fontSize: `${appFontSize}px` }}
+                style={{ fontSize: `${popupFontSize}px` }}
             >
                 {text}
             </p>
@@ -510,12 +583,12 @@ export default function Ask() {
                 data-tauri-drag-region='true'
             >
                 {osType !== 'Darwin' && (
-                    <div className='flex items-center gap-[6px] pl-[2px] min-w-0'>
+                    <div className='flex items-center gap-[7px] pl-[2px] min-w-0'>
                         <span
-                            className='flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-primary/12 text-primary shrink-0'
+                            className='flex items-center justify-center w-[24px] h-[24px] rounded-[7px] bg-primary/12 text-primary shrink-0'
                             data-tauri-drag-region='true'
                         >
-                            <HiSparkles className='text-[13px]' />
+                            <HiSparkles className='text-[15px]' />
                         </span>
                         <Dropdown
                             placement='bottom-start'
@@ -525,8 +598,8 @@ export default function Ask() {
                                 <Button
                                     size='sm'
                                     variant='flat'
-                                    className='h-[26px] min-w-0 px-[8px] gap-[3px] rounded-[8px] text-[12px] font-medium max-w-[168px] bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
-                                    endContent={<MdExpandMore className='text-[14px] text-default-400 shrink-0' />}
+                                    className='h-[28px] min-w-0 px-[9px] gap-[3px] rounded-[8px] text-[13.5px] font-medium max-w-[190px] bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
+                                    endContent={<MdExpandMore className='text-[15px] text-default-400 shrink-0' />}
                                 >
                                     <span className='truncate'>{currentLabel}</span>
                                 </Button>
@@ -574,31 +647,31 @@ export default function Ask() {
                                 className={`pot-popup-icon-btn ${historyOpen ? '!text-primary !bg-primary/12' : ''}`}
                                 title={t('ask.history')}
                             >
-                                <MdHistory className='text-[16px]' />
+                                <MdHistory className='text-[17px]' />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className='p-0 w-[290px] rounded-[12px] border border-default-200/80 dark:border-white/[0.08] overflow-hidden'>
+                        <PopoverContent className='p-0 w-[300px] rounded-[12px] border border-default-200/80 dark:border-white/[0.08] overflow-hidden'>
                             <div className='w-full'>
-                                <div className='px-[12px] py-[8px] text-[12px] font-medium text-default-500 border-b border-default-200/60 dark:border-white/[0.06] bg-content2/40'>
+                                <div className='px-[12px] py-[8px] text-[13.5px] font-medium text-default-500 border-b border-default-200/60 dark:border-white/[0.06] bg-content2/40'>
                                     {t('ask.history')}
                                 </div>
                                 <div className='max-h-[300px] overflow-y-auto py-[4px]'>
                                     {pastSessions.length === 0 ? (
-                                        <p className='px-[12px] py-[14px] text-[12px] text-default-400 text-center'>
+                                        <p className='px-[12px] py-[14px] text-[13px] text-default-400 text-center'>
                                             {t('ask.no_history')}
                                         </p>
                                     ) : (
                                         pastSessions.map((s) => (
                                             <div
                                                 key={s.id}
-                                                className={`group flex items-start gap-[6px] mx-[4px] px-[10px] py-[7px] rounded-[8px] cursor-pointer transition-colors hover:bg-default-100/80 dark:hover:bg-white/[0.06] ${
+                                                className={`group flex items-start gap-[6px] mx-[4px] px-[10px] py-[8px] rounded-[8px] cursor-pointer transition-colors hover:bg-default-100/80 dark:hover:bg-white/[0.06] ${
                                                     s.id === activeId ? 'bg-primary/10 text-primary' : ''
                                                 }`}
                                                 onClick={() => switchSession(s.id)}
                                             >
                                                 <div className='flex-1 min-w-0'>
-                                                    <p className='text-[12.5px] font-medium truncate'>{titleOf(s)}</p>
-                                                    <p className='text-[11px] text-default-400 mt-[1px]'>
+                                                    <p className='text-[14px] font-medium truncate'>{titleOf(s)}</p>
+                                                    <p className='text-[12px] text-default-400 mt-[2px]'>
                                                         {timeOf(s.updatedAt)}
                                                     </p>
                                                 </div>
@@ -675,7 +748,7 @@ export default function Ask() {
                             setPined(!pined);
                         }}
                     >
-                        <BsPinFill className='text-[14px]' />
+                        <BsPinFill className='text-[15px]' />
                     </Button>
                     <Button
                         isIconOnly
@@ -689,7 +762,7 @@ export default function Ask() {
                             void closeWindow();
                         }}
                     >
-                        <MdClose className='text-[16px]' />
+                        <MdClose className='text-[17px]' />
                     </Button>
                 </div>
             </div>
@@ -708,8 +781,8 @@ export default function Ask() {
                         <div className='w-[42px] h-[42px] rounded-[14px] bg-primary/10 text-primary flex items-center justify-center mb-[10px] border border-primary/15'>
                             <HiSparkles className='text-[20px]' />
                         </div>
-                        <p className='text-[14px] font-semibold text-foreground'>{t('ask.empty_title')}</p>
-                        <p className='text-[12px] text-default-400 mt-[4px]'>{t('ask.empty_hint')}</p>
+                        <p className='text-[16px] font-semibold text-foreground'>{t('ask.empty_title')}</p>
+                        <p className='text-[13.5px] text-default-400 mt-[5px]'>{t('ask.empty_hint')}</p>
                     </div>
                 ) : (
                     messages.map((m, index) =>
@@ -720,7 +793,7 @@ export default function Ask() {
                             >
                                 <div
                                     className='max-w-[86%] bg-primary/12 dark:bg-primary/16 border border-primary/20 text-foreground px-[12px] py-[8px] rounded-[12px] rounded-tr-[4px] whitespace-pre-wrap select-text leading-relaxed'
-                                    style={{ fontSize: `${Math.max(appFontSize - 1, 13)}px` }}
+                                    style={{ fontSize: `${popupFontSize}px` }}
                                 >
                                     {m.content}
                                 </div>
@@ -737,7 +810,10 @@ export default function Ask() {
                             >
                                 <CardBody className='bg-transparent px-[12px] pt-[10px] pb-[8px] select-text'>
                                     {m.error ? (
-                                        <p className='text-[13px] text-danger whitespace-pre-wrap select-text leading-relaxed'>
+                                        <p
+                                            className='text-danger whitespace-pre-wrap select-text leading-relaxed'
+                                            style={{ fontSize: `${popupFontSize}px` }}
+                                        >
                                             {m.content}
                                         </p>
                                     ) : m.content === '' ? (
@@ -764,7 +840,7 @@ export default function Ask() {
                                                     });
                                                 }}
                                             >
-                                                <MdContentCopy className='text-[15px]' />
+                                                <MdContentCopy className='text-[16px]' />
                                             </Button>
                                         </Tooltip>
                                     </CardFooter>
@@ -785,7 +861,7 @@ export default function Ask() {
                             autoFocus
                             ref={textAreaRef}
                             className='bg-transparent w-full resize-none outline-none leading-relaxed text-foreground placeholder:text-default-400'
-                            style={{ fontSize: `${appFontSize}px` }}
+                            style={{ fontSize: `${popupFontSize}px` }}
                             placeholder={t('ask.placeholder')}
                             value={question}
                             onKeyDown={keyDown}
@@ -803,24 +879,38 @@ export default function Ask() {
                                     isDisabled={question === '' && messages.length === 0}
                                     onPress={clearConversation}
                                 >
-                                    <LuDelete className='text-[15px]' />
+                                    <LuDelete className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                         </div>
-                        <Tooltip content={t('ask.send')}>
-                            <Button
-                                isIconOnly
-                                size='sm'
-                                color='primary'
-                                variant='flat'
-                                className='w-[28px] h-[28px] min-w-0 rounded-[8px]'
-                                isLoading={loading}
-                                isDisabled={question.trim() === ''}
-                                onPress={ask}
-                            >
-                                <BsArrowUp className='text-[15px]' />
-                            </Button>
-                        </Tooltip>
+                        {loading ? (
+                            <Tooltip content={t('ask.stop')}>
+                                <Button
+                                    isIconOnly
+                                    size='sm'
+                                    color='danger'
+                                    variant='flat'
+                                    className='w-[30px] h-[30px] min-w-0 rounded-[8px]'
+                                    onPress={stopAsk}
+                                >
+                                    <BsStopFill className='text-[16px]' />
+                                </Button>
+                            </Tooltip>
+                        ) : (
+                            <Tooltip content={t('ask.send')}>
+                                <Button
+                                    isIconOnly
+                                    size='sm'
+                                    color='primary'
+                                    variant='flat'
+                                    className='w-[30px] h-[30px] min-w-0 rounded-[8px]'
+                                    isDisabled={question.trim() === ''}
+                                    onPress={ask}
+                                >
+                                    <BsArrowUp className='text-[16px]' />
+                                </Button>
+                            </Tooltip>
+                        )}
                     </CardFooter>
                 </Card>
             </div>

@@ -1,20 +1,23 @@
 import { readDir, BaseDirectory, readTextFile, exists } from '@tauri-apps/api/fs';
 import { appConfigDir, join } from '@tauri-apps/api/path';
-import { convertFileSrc } from '@tauri-apps/api/tauri';
+import { convertFileSrc, invoke } from '@tauri-apps/api/tauri';
 import { appWindow } from '@tauri-apps/api/window';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { Button } from '@nextui-org/react';
+import { Button, Tooltip } from '@nextui-org/react';
 import { BsPinFill } from 'react-icons/bs';
-import { atom, useAtom } from 'jotai';
+import { MdClose, MdDocumentScanner } from 'react-icons/md';
+import { HiSparkles } from 'react-icons/hi';
+import { useTranslation } from 'react-i18next';
+import { atom, useAtom, useAtomValue } from 'jotai';
 
-import WindowControl from '../../components/WindowControl';
 import { store } from '../../utils/store';
 import { osType } from '../../utils/env';
+import { getWindowSelectedText } from '../../utils/selection';
 import { useConfig } from '../../hooks';
 import ControlArea from './ControlArea';
 import ImageArea from './ImageArea';
-import TextArea from './TextArea';
+import TextArea, { textAtom } from './TextArea';
 
 export const pluginListAtom = atom();
 
@@ -56,6 +59,22 @@ export default function Recognize() {
     const [pined, setPined] = useState(false);
     const [serviceInstanceList] = useConfig('recognize_service_list', ['system', 'tesseract']);
     const [serviceInstanceConfigMap, setServiceInstanceConfigMap] = useState(null);
+    const recognizedText = useAtomValue(textAtom);
+    const { t } = useTranslation();
+    const selectedTextRef = useRef('');
+
+    const captureSelection = (e) => {
+        selectedTextRef.current = getWindowSelectedText();
+        e.preventDefault();
+    };
+
+    const handleOpenAsk = () => {
+        const selected = selectedTextRef.current || getWindowSelectedText();
+        selectedTextRef.current = '';
+        const fallback = typeof recognizedText === 'string' && recognizedText.trim() ? recognizedText.trim() : null;
+        const prefill = selected || fallback;
+        void invoke('open_ask_window', { prefill });
+    };
 
     const loadPluginList = async () => {
         let temp = {};
@@ -105,48 +124,94 @@ export default function Recognize() {
     return (
         pluginList &&
         serviceInstanceConfigMap !== null && (
-            <div
-                className={`bg-background h-screen ${
-                    osType === 'Linux' && 'rounded-[10px] border-1 border-default-100'
-                }`}
-            >
+            <div className='pot-popup-shell'>
                 <div
+                    className={`pot-popup-header ${osType === 'Darwin' ? 'justify-end' : ''}`}
                     data-tauri-drag-region='true'
-                    className='fixed top-[5px] left-[5px] right-[5px] h-[30px]'
-                />
-                <div className={`h-[35px] flex ${osType === 'Darwin' ? 'justify-end' : 'justify-between'}`}>
-                    <Button
-                        isIconOnly
-                        size='sm'
-                        variant='flat'
-                        disableAnimation
-                        className='my-auto mx-[5px] bg-transparent'
-                        onPress={() => {
-                            if (pined) {
-                                if (closeOnBlur) {
-                                    unlisten = listenBlur();
-                                }
-                                appWindow.setAlwaysOnTop(false);
-                            } else {
-                                unlistenBlur();
-                                appWindow.setAlwaysOnTop(true);
-                            }
-                            setPined(!pined);
-                        }}
-                    >
-                        <BsPinFill className={`text-[20px] ${pined ? 'text-primary' : 'text-default-400'}`} />
-                    </Button>
-                    {osType !== 'Darwin' && <WindowControl />}
-                </div>
-                <div
-                    className={`${
-                        osType === 'Linux' ? 'h-[calc(100vh-87px)]' : 'h-[calc(100vh-85px)]'
-                    } grid grid-cols-2`}
                 >
+                    {osType !== 'Darwin' && (
+                        <div
+                            className='flex items-center gap-[7px] pl-[2px] pointer-events-none'
+                            data-tauri-drag-region='true'
+                        >
+                            <span className='flex items-center justify-center w-[24px] h-[24px] rounded-[7px] bg-primary/12 text-primary'>
+                                <MdDocumentScanner className='text-[15px]' />
+                            </span>
+                            <span className='text-[15px] font-semibold tracking-tight text-foreground'>
+                                {t('config.recognize.title')}
+                            </span>
+                        </div>
+                    )}
+
+                    <div
+                        className='flex-1 h-full'
+                        data-tauri-drag-region='true'
+                    />
+
+                    <div className='flex items-center gap-[4px]'>
+                        <Tooltip
+                            content={t('translate.ask_ai_tip')}
+                            placement='bottom'
+                            delay={400}
+                        >
+                            <Button
+                                size='sm'
+                                variant='flat'
+                                onMouseDown={captureSelection}
+                                onPress={handleOpenAsk}
+                                startContent={<HiSparkles className='text-[15px] shrink-0' />}
+                                className='h-[28px] min-w-0 px-[10px] gap-[4px] rounded-[8px] text-[13.5px] font-medium bg-primary/12 text-primary hover:bg-primary/20 transition-colors'
+                            >
+                                {t('translate.ask_ai')}
+                            </Button>
+                        </Tooltip>
+
+                        <div className='w-[1px] h-[14px] bg-default-200/80 dark:bg-white/10 mx-[2px]' />
+
+                        <Button
+                            isIconOnly
+                            size='sm'
+                            variant='light'
+                            disableAnimation
+                            className={`pot-popup-icon-btn ${pined ? '!text-primary !bg-primary/12' : ''}`}
+                            onPress={() => {
+                                if (pined) {
+                                    if (closeOnBlur) {
+                                        unlisten = listenBlur();
+                                    }
+                                    appWindow.setAlwaysOnTop(false);
+                                } else {
+                                    unlistenBlur();
+                                    appWindow.setAlwaysOnTop(true);
+                                }
+                                setPined(!pined);
+                            }}
+                        >
+                            <BsPinFill className='text-[15px]' />
+                        </Button>
+                        <Button
+                            isIconOnly
+                            size='sm'
+                            variant='light'
+                            disableAnimation
+                            className={`pot-popup-icon-btn hover:!text-danger hover:!bg-danger/10 ${
+                                osType === 'Darwin' ? 'hidden' : ''
+                            }`}
+                            onPress={() => {
+                                void appWindow.close();
+                            }}
+                        >
+                            <MdClose className='text-[17px]' />
+                        </Button>
+                    </div>
+                </div>
+
+                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[10px] px-[10px] pt-[10px]'>
                     <ImageArea />
                     <TextArea serviceInstanceConfigMap={serviceInstanceConfigMap} />
                 </div>
-                <div className='h-[50px]'>
+
+                <div className='shrink-0 px-[10px] py-[10px]'>
                     <ControlArea
                         serviceInstanceList={serviceInstanceList}
                         serviceInstanceConfigMap={serviceInstanceConfigMap}
