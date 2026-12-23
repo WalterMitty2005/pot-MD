@@ -120,23 +120,25 @@ export default function Popup() {
         // opaque; at lower base values a translucent frosted-glass panel
         // shows through.
         <div
-            className={`w-screen h-screen flex items-center justify-center ${
-                baseOpacity >= 0.99
-                    ? 'bg-content1'
-                    : 'bg-content1/80'
-            } backdrop-blur-xl rounded-[12px] border border-default-200/80 dark:border-white/[0.1] shadow-sm overflow-hidden select-none transition-opacity duration-150`}
-            style={{ opacity: popupOpacity }}>
-            <div className='flex items-center gap-[4px] p-[4px]'>
+            className='w-screen h-screen flex items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_75%,transparent)] shadow-[var(--md-sys-elevation-level2)] backdrop-blur-xl overflow-hidden select-none transition-opacity duration-150'
+            style={{
+                opacity: popupOpacity,
+                backgroundColor:
+                    baseOpacity >= 0.99
+                        ? 'var(--md-sys-color-surface-container-high)'
+                        : 'color-mix(in srgb, var(--md-sys-color-surface-container-high) 85%, transparent)',
+            }}
+        >
+            <div className='flex items-center gap-[4px] px-[6px]'>
                 <Tooltip content={t('popup.translate')} placement='bottom' delay={500}>
                     <Button
                         isIconOnly
                         size='sm'
                         variant='light'
-                        radius='sm'
-                        className='pot-popup-icon-btn'
+                        className='m3-icon-btn'
                         onPress={handleTranslate}
                     >
-                        <PiTranslateFill className='text-[16px]' />
+                        <PiTranslateFill className='text-[17px]' />
                     </Button>
                 </Tooltip>
                 <Tooltip content={t('popup.copy')} placement='bottom' delay={500}>
@@ -144,8 +146,7 @@ export default function Popup() {
                         isIconOnly
                         size='sm'
                         variant='light'
-                        radius='sm'
-                        className='pot-popup-icon-btn'
+                        className='m3-icon-btn'
                         onPress={handleCopy}
                     >
                         <MdContentCopy className='text-[16px]' />

@@ -2,6 +2,123 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Google Material Design 3 (含 M3 Expressive) 系统设计令牌
+   基准色：Google Blue (#0B57D0 / #A8C7FA)，支持 Light / Dark 双模式
+   ========================================================================== */
+:root {
+    /* 字体栈 */
+    --md-ref-typeface-brand: 'Google Sans Flex', 'Google Sans', 'Roboto Flex', 'Roboto', 'HarmonyOS Sans SC',
+        'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+    --md-ref-typeface-plain: 'Roboto', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+
+    /* Primary (Google Blue M3) */
+    --md-sys-color-primary: #0b57d0;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #d3e3fd;
+    --md-sys-color-on-primary-container: #041e49;
+
+    /* Secondary */
+    --md-sys-color-secondary: #00639b;
+    --md-sys-color-on-secondary: #ffffff;
+    --md-sys-color-secondary-container: #c2e7ff;
+    --md-sys-color-on-secondary-container: #001d35;
+
+    /* Tertiary */
+    --md-sys-color-tertiary: #146c2e;
+    --md-sys-color-on-tertiary: #ffffff;
+    --md-sys-color-tertiary-container: #c4eed0;
+    --md-sys-color-on-tertiary-container: #072711;
+
+    /* Error */
+    --md-sys-color-error: #b3261e;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #f9dedc;
+    --md-sys-color-on-error-container: #410e0b;
+
+    /* Surface & 5 级 Surface Containers */
+    --md-sys-color-surface: #f8fafd;
+    --md-sys-color-surface-dim: #d8dae0;
+    --md-sys-color-surface-bright: #f8fafd;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #f3f6fc;
+    --md-sys-color-surface-container: #edf2fa;
+    --md-sys-color-surface-container-high: #e7edf8;
+    --md-sys-color-surface-container-highest: #e1e9f6;
+
+    /* Content & Outlines */
+    --md-sys-color-on-surface: #1f1f1f;
+    --md-sys-color-on-surface-variant: #444746;
+    --md-sys-color-outline: #747775;
+    --md-sys-color-outline-variant: #c4c7c5;
+
+    /* Inverse */
+    --md-sys-color-inverse-surface: #303030;
+    --md-sys-color-inverse-on-surface: #f2f2f2;
+    --md-sys-color-inverse-primary: #a8c7fa;
+
+    /* Shape Scale */
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-large-increased: 20px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-full: 9999px;
+
+    /* Elevation */
+    --md-sys-elevation-level1: 0 1px 2px rgba(0, 0, 0, 0.14), 0 1px 3px 1px rgba(0, 0, 0, 0.08);
+    --md-sys-elevation-level2: 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 6px 2px rgba(0, 0, 0, 0.1);
+
+    /* Motion Physics (M3 Expressive) */
+    --md-sys-motion-spatial-fast: 280ms cubic-bezier(0.38, 1.35, 0.24, 1);
+    --md-sys-motion-effects-fast: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
+    --md-sys-motion-standard: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+    --md-sys-color-primary: #a8c7fa;
+    --md-sys-color-on-primary: #062e6f;
+    --md-sys-color-primary-container: #0842a0;
+    --md-sys-color-on-primary-container: #d3e3fd;
+
+    --md-sys-color-secondary: #7fcfff;
+    --md-sys-color-on-secondary: #003355;
+    --md-sys-color-secondary-container: #004a77;
+    --md-sys-color-on-secondary-container: #c2e7ff;
+
+    --md-sys-color-tertiary: #6dd58c;
+    --md-sys-color-on-tertiary: #0a3818;
+    --md-sys-color-tertiary-container: #0f5223;
+    --md-sys-color-on-tertiary-container: #c4eed0;
+
+    --md-sys-color-error: #f2b8b5;
+    --md-sys-color-on-error: #601410;
+    --md-sys-color-error-container: #8c1d18;
+    --md-sys-color-on-error-container: #f9dedc;
+
+    --md-sys-color-surface: #131314;
+    --md-sys-color-surface-dim: #131314;
+    --md-sys-color-surface-bright: #37393b;
+    --md-sys-color-surface-container-lowest: #0e0e0f;
+    --md-sys-color-surface-container-low: #1b1b1c;
+    --md-sys-color-surface-container: #1e1f20;
+    --md-sys-color-surface-container-high: #282a2c;
+    --md-sys-color-surface-container-highest: #333537;
+
+    --md-sys-color-on-surface: #e3e3e3;
+    --md-sys-color-on-surface-variant: #c4c7c5;
+    --md-sys-color-outline: #8e918f;
+    --md-sys-color-outline-variant: #444746;
+
+    --md-sys-color-inverse-surface: #e3e3e3;
+    --md-sys-color-inverse-on-surface: #303030;
+    --md-sys-color-inverse-primary: #0b57d0;
+
+    --md-sys-elevation-level1: 0 1px 2px rgba(0, 0, 0, 0.36), 0 1px 3px 1px rgba(0, 0, 0, 0.22);
+    --md-sys-elevation-level2: 0 2px 4px rgba(0, 0, 0, 0.42), 0 3px 8px 2px rgba(0, 0, 0, 0.26);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -9,43 +126,281 @@
 }
 
 html {
-    border-radius: 12px !important;
+    border-radius: 8px !important;
     background: transparent !important;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* 统一翻译弹窗与 AI 问答弹窗的设计规范 */
+/* ==========================================================================
+   M3 弹窗统一组件类（Surface Container 色阶 + State Layers + Expressive 形变）
+   ========================================================================== */
 @layer components {
-    .pot-popup-shell {
-        @apply bg-background text-foreground h-screen w-screen flex flex-col overflow-hidden rounded-[12px] border border-default-200/80 dark:border-white/[0.08];
+    /* 弹窗与主界面外框：对齐 Windows 11 DWM 原生 8px 圆角，避免与系统阴影边框出现双层角 */
+    .m3-window-shell {
+        background-color: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        border-radius: 8px;
+        @apply h-screen w-screen flex flex-col overflow-hidden;
     }
 
-    .pot-popup-header {
-        @apply relative h-[42px] shrink-0 w-full flex items-center justify-between px-[10px] border-b border-default-200/60 dark:border-white/[0.06] bg-content1/85 dark:bg-content1/80 backdrop-blur-md select-none;
+    /* 统一 Top App Bar：48px 高度（8dp 韵律），无割裂重线，融入 surface */
+    .m3-top-bar {
+        background-color: var(--md-sys-color-surface);
+        color: var(--md-sys-color-on-surface);
+        @apply relative h-[48px] shrink-0 w-full flex items-center justify-between px-[12px] select-none;
     }
 
-    .pot-popup-card {
-        @apply bg-content1 rounded-[12px] border border-default-200/70 dark:border-white/[0.07] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.28)] transition-colors duration-150;
+    /* 顶栏左侧品牌图标容器：primary-container + on-primary-container */
+    .m3-brand-badge {
+        background-color: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        border-radius: var(--md-sys-shape-corner-medium);
+        @apply flex items-center justify-center w-[28px] h-[28px] shrink-0;
     }
 
-    .pot-popup-input-card {
-        @apply bg-content1 rounded-[12px] border border-default-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.28)] focus-within:border-primary/60 dark:focus-within:border-primary/50 transition-colors duration-150;
+    .m3-top-title {
+        color: var(--md-sys-color-on-surface);
+        @apply text-[1rem] font-semibold leading-[1.4] tracking-[0.1px];
     }
 
-    .pot-popup-icon-btn {
-        @apply w-[30px] h-[30px] min-w-0 rounded-[8px] bg-transparent text-default-500 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
+    /* M3 内容卡片：以 surface-container-lowest (浅) / surface-container (深) 区分画布，弃用重阴影 */
+    .m3-card {
+        background-color: var(--md-sys-color-surface-container-lowest);
+        color: var(--md-sys-color-on-surface);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+        border-radius: var(--md-sys-shape-corner-large);
+        transition: background-color var(--md-sys-motion-effects-fast), border-color var(--md-sys-motion-effects-fast);
     }
 
-    .pot-popup-toolbar-btn {
-        @apply w-[28px] h-[28px] min-w-0 rounded-[7px] bg-transparent text-default-400 hover:text-foreground hover:bg-default-100/80 dark:hover:bg-white/[0.08] transition-colors;
+    .dark .m3-card {
+        background-color: var(--md-sys-color-surface-container);
+        border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    }
+
+    /* M3 输入卡片：聚焦态切换为 2px primary 轮廓 */
+    .m3-input-card {
+        background-color: var(--md-sys-color-surface-container-lowest);
+        color: var(--md-sys-color-on-surface);
+        border: 1.5px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+        border-radius: var(--md-sys-shape-corner-large);
+        transition: border-color var(--md-sys-motion-effects-fast), box-shadow var(--md-sys-motion-effects-fast);
+    }
+
+    .dark .m3-input-card {
+        background-color: var(--md-sys-color-surface-container);
+        border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+    }
+
+    .m3-input-card:focus-within {
+        border-color: var(--md-sys-color-primary);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
+    }
+
+    /* M3 卡片内部分割线（工具栏顶边） */
+    .m3-card-footer {
+        border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+        @apply bg-transparent rounded-none flex items-center px-[8px] py-[6px];
+    }
+
+    /* M3 Surface Container 胶囊底槽（用于语言栏 / 控制栏） */
+    .m3-surface-bar {
+        background-color: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        border-radius: var(--md-sys-shape-corner-full);
+    }
+
+    .dark .m3-surface-bar {
+        background-color: var(--md-sys-color-surface-container-high);
+    }
+
+    /* M3 Standard Icon Button：圆形 + 精确 8% Hover / 10% Press 状态层 */
+    .m3-icon-btn {
+        color: var(--md-sys-color-on-surface-variant);
+        background-color: transparent;
+        border-radius: var(--md-sys-shape-corner-full);
+        transition: background-color var(--md-sys-motion-effects-fast), color var(--md-sys-motion-effects-fast),
+            border-radius var(--md-sys-motion-spatial-fast);
+        @apply w-[32px] h-[32px] min-w-0;
+    }
+
+    .m3-icon-btn:hover:not(:disabled) {
+        color: var(--md-sys-color-on-surface);
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    .m3-icon-btn:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+        border-radius: var(--md-sys-shape-corner-medium);
+    }
+
+    .m3-icon-btn:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+    }
+
+    /* M3 激活态图标按钮（置顶 / Markdown 开启 / 历史展开）：secondary-container 药丸 */
+    .m3-icon-btn-active {
+        background-color: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+    }
+
+    /* M3 关闭按钮悬停态：error-container + on-error-container */
+    .m3-close-btn:hover:not(:disabled) {
+        background-color: var(--md-sys-color-error-container) !important;
+        color: var(--md-sys-color-on-error-container) !important;
+    }
+
+    /* M3 工具栏紧凑圆形按钮 */
+    .m3-toolbar-btn {
+        color: var(--md-sys-color-on-surface-variant);
+        background-color: transparent;
+        border-radius: var(--md-sys-shape-corner-full);
+        transition: background-color var(--md-sys-motion-effects-fast), color var(--md-sys-motion-effects-fast);
+        @apply w-[30px] h-[30px] min-w-0;
+    }
+
+    .m3-toolbar-btn:hover:not(:disabled) {
+        color: var(--md-sys-color-on-surface);
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    .m3-toolbar-btn:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    }
+
+    .m3-toolbar-btn:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 1px;
+    }
+
+    /* M3 Filled Button（本区唯一最高权重主按钮）：primary + on-primary + Full 胶囊 + Expressive 按压形变 */
+    .m3-btn-filled {
+        background-color: var(--md-sys-color-primary) !important;
+        color: var(--md-sys-color-on-primary) !important;
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        transition: background-color var(--md-sys-motion-effects-fast), border-radius var(--md-sys-motion-spatial-fast),
+            transform var(--md-sys-motion-spatial-fast);
+    }
+
+    .m3-btn-filled:hover:not(:disabled) {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary)) !important;
+    }
+
+    .m3-btn-filled:active:not(:disabled) {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-primary) 12%, var(--md-sys-color-primary)) !important;
+        border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+
+    .m3-btn-filled:focus-visible {
+        outline: 2px solid var(--md-sys-color-secondary);
+        outline-offset: 2px;
+    }
+
+    /* M3 Filled Tonal Button（高频次级按钮，如「问 AI」/ 重新识别）：secondary-container + on-secondary-container */
+    .m3-btn-tonal {
+        background-color: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        transition: background-color var(--md-sys-motion-effects-fast), border-radius var(--md-sys-motion-spatial-fast);
+    }
+
+    .m3-btn-tonal:hover:not(:disabled) {
+        background-color: color-mix(
+            in srgb,
+            var(--md-sys-color-on-secondary-container) 8%,
+            var(--md-sys-color-secondary-container)
+        ) !important;
+    }
+
+    .m3-btn-tonal:active:not(:disabled) {
+        background-color: color-mix(
+            in srgb,
+            var(--md-sys-color-on-secondary-container) 12%,
+            var(--md-sys-color-secondary-container)
+        ) !important;
+        border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+
+    .m3-btn-tonal:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+    }
+
+    /* M3 Surface Tonal 下拉胶囊按钮（模型选择 / 服务选择 / 语言选择） */
+    .m3-btn-surface {
+        background-color: var(--md-sys-color-surface-container-high) !important;
+        color: var(--md-sys-color-on-surface) !important;
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        transition: background-color var(--md-sys-motion-effects-fast), border-radius var(--md-sys-motion-spatial-fast);
+    }
+
+    .m3-btn-surface:hover:not(:disabled) {
+        background-color: color-mix(
+            in srgb,
+            var(--md-sys-color-on-surface) 8%,
+            var(--md-sys-color-surface-container-high)
+        ) !important;
+    }
+
+    .m3-btn-surface:active:not(:disabled) {
+        border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+
+    /* M3 Error Filled Button（AI 停止生成按钮）：error + on-error */
+    .m3-btn-error {
+        background-color: var(--md-sys-color-error) !important;
+        color: var(--md-sys-color-on-error) !important;
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        transition: background-color var(--md-sys-motion-effects-fast), border-radius var(--md-sys-motion-spatial-fast);
+    }
+
+    .m3-btn-error:hover:not(:disabled) {
+        background-color: color-mix(in srgb, var(--md-sys-color-on-error) 8%, var(--md-sys-color-error)) !important;
+    }
+
+    .m3-btn-error:active:not(:disabled) {
+        border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+
+    /* M3 语种检测 Chip：tertiary-container + on-tertiary-container + small(8px) 圆角 */
+    .m3-chip-tertiary {
+        background-color: var(--md-sys-color-tertiary-container);
+        color: var(--md-sys-color-on-tertiary-container);
+        border-radius: var(--md-sys-shape-corner-small);
+        @apply inline-flex items-center px-[8px] min-h-[1.5rem] py-[2px] text-[0.78rem] font-medium tracking-[0.2px] select-none;
+    }
+
+    /* M3 错误卡片：error-container + on-error-container */
+    .m3-error-card {
+        background-color: var(--md-sys-color-error-container);
+        color: var(--md-sys-color-on-error-container);
+        border-radius: var(--md-sys-shape-corner-large);
+    }
+
+    /* M3 用户消息气泡：primary-container + on-primary-container */
+    .m3-user-bubble {
+        background-color: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        border-radius: var(--md-sys-shape-corner-large-increased) 6px var(--md-sys-shape-corner-large-increased)
+            var(--md-sys-shape-corner-large-increased);
+    }
+}
+
+/* 尊重系统减弱动态效果无障碍设置 */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }
 
 *::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 
 *::-webkit-scrollbar-track {
@@ -53,10 +408,10 @@ html {
 }
 
 *::-webkit-scrollbar-thumb {
-    background: rgba(128, 128, 140, 0.25);
+    background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 26%, transparent);
     border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background: rgba(128, 128, 140, 0.45);
+    background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 45%, transparent);
 }

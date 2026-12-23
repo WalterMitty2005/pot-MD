@@ -147,6 +147,8 @@ fn main() {
             // Pre-create the hidden popup WebView at startup so the first
             // selection popup is instant (avoids Chromium cold-start).
             crate::window::init_popup_window();
+            #[cfg(target_os = "windows")]
+            crate::window::init_tray_menu_window();
             // Keep the hook thread's popup-visibility cache in sync with
             // frontend show/hide (see popup.rs). Cheap: one AtomicBool write
             // per show/hide, saves an is_visible() IPC call on every mouse
@@ -182,7 +184,8 @@ fn main() {
             popup_get_preferences,
             popup_translate,
             open_ask_window,
-            get_ask_prefill
+            get_ask_prefill,
+            tray_action
         ])
         .on_system_tray_event(tray_event_handler)
         .build(tauri::generate_context!())

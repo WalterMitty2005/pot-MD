@@ -25,6 +25,7 @@ import { debug } from 'tauri-plugin-log-api';
 
 export const sourceTextAtom = atom('');
 export const detectLanguageAtom = atom('');
+export const windowTypeAtom = atom('[SELECTION_TRANSLATE]');
 
 let unlisten = null;
 let timer = null;
@@ -44,7 +45,7 @@ export default function SourceArea(props) {
     const [hideWindow] = useConfig('translate_hide_window', false);
     const [hideSource] = useConfig('hide_source', false);
     const [ttsPluginInfo, setTtsPluginInfo] = useState();
-    const [windowType, setWindowType] = useState('[SELECTION_TRANSLATE]');
+    const [windowType, setWindowType] = useAtom(windowTypeAtom);
     const toastStyle = useToastStyle();
     const { t } = useTranslation();
     const textAreaRef = useRef();
@@ -368,14 +369,14 @@ export default function SourceArea(props) {
         <div className={hideSource && windowType !== '[INPUT_TRANSLATE]' ? 'hidden' : ''}>
             <Card
                 shadow='none'
-                className='pot-popup-input-card'
+                className='m3-input-card'
             >
                 <Toaster />
-                <CardBody className='bg-transparent px-[12px] pt-[10px] pb-[6px] max-h-[36vh] overflow-y-auto'>
+                <CardBody className='bg-transparent px-[14px] pt-[12px] pb-[8px] max-h-[36vh] overflow-y-auto'>
                     <textarea
                         autoFocus
                         ref={textAreaRef}
-                        className='bg-transparent w-full resize-none outline-none leading-relaxed text-foreground placeholder:text-default-400'
+                        className='bg-transparent w-full resize-none outline-none leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder:text-[var(--md-sys-color-on-surface-variant)]/70'
                         style={{ fontSize: `${popupFontSize}px` }}
                         placeholder={t('translate.source_placeholder')}
                         value={sourceText}
@@ -387,21 +388,21 @@ export default function SourceArea(props) {
                     />
                 </CardBody>
 
-                <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-between px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
-                    <div className='flex items-center gap-[2px]'>
+                <CardFooter className='m3-card-footer justify-between'>
+                    <div className='flex items-center gap-[4px]'>
                         <Tooltip content={t('translate.speak')}>
                             <Button
                                 isIconOnly
                                 variant='light'
                                 size='sm'
-                                className='pot-popup-toolbar-btn'
+                                className='m3-toolbar-btn'
                                 onPress={() => {
                                     handleSpeak().catch((e) => {
                                         toast.error(e.toString(), { style: toastStyle });
                                     });
                                 }}
                             >
-                                <HiOutlineVolumeUp className='text-[16px]' />
+                                <HiOutlineVolumeUp className='text-[17px]' />
                             </Button>
                         </Tooltip>
                         <Tooltip content={t('translate.copy')}>
@@ -409,7 +410,7 @@ export default function SourceArea(props) {
                                 isIconOnly
                                 variant='light'
                                 size='sm'
-                                className='pot-popup-toolbar-btn'
+                                className='m3-toolbar-btn'
                                 onPress={() => {
                                     writeText(sourceText).then(() => {
                                         toast.success(t('common.copy_success'), { style: toastStyle });
@@ -424,7 +425,7 @@ export default function SourceArea(props) {
                                 isIconOnly
                                 variant='light'
                                 size='sm'
-                                className='pot-popup-toolbar-btn'
+                                className='m3-toolbar-btn'
                                 onPress={() => {
                                     const newText = sourceText.replace(/\-\s+/g, '').replace(/\s+/g, ' ');
                                     setSourceText(newText);
@@ -433,7 +434,7 @@ export default function SourceArea(props) {
                                     });
                                 }}
                             >
-                                <MdSmartButton className='text-[16px]' />
+                                <MdSmartButton className='text-[17px]' />
                             </Button>
                         </Tooltip>
                         <Tooltip content={t('common.clear')}>
@@ -441,7 +442,7 @@ export default function SourceArea(props) {
                                 variant='light'
                                 size='sm'
                                 isIconOnly
-                                className='pot-popup-toolbar-btn'
+                                className='m3-toolbar-btn'
                                 isDisabled={sourceText === ''}
                                 onPress={() => {
                                     setSourceText('');
@@ -451,30 +452,23 @@ export default function SourceArea(props) {
                             </Button>
                         </Tooltip>
                         {detectLanguage !== '' && (
-                            <Chip
-                                size='sm'
-                                color='primary'
-                                variant='flat'
-                                className='ml-[4px] h-[24px] text-[12.5px] font-medium'
-                            >
+                            <span className='m3-chip-tertiary ml-[4px]'>
                                 {t(`languages.${detectLanguage}`)}
-                            </Chip>
+                            </span>
                         )}
                     </div>
                     <Tooltip content={t('translate.translate')}>
                         <Button
                             size='sm'
-                            color='primary'
-                            variant='flat'
                             isIconOnly
-                            className='w-[30px] h-[30px] min-w-0 rounded-[8px]'
+                            className='m3-btn-filled w-[34px] h-[34px] min-w-0'
                             onPress={() => {
                                 detect_language(sourceText).then(() => {
                                     syncSourceText();
                                 });
                             }}
                         >
-                            <HiTranslate className='text-[16px]' />
+                            <HiTranslate className='text-[17px]' />
                         </Button>
                     </Tooltip>
                 </CardFooter>

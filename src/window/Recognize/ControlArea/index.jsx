@@ -51,15 +51,15 @@ export default function ControlArea(props) {
     }, [serviceInstanceList, recognizeLanguage]);
 
     return (
-        <div className='pot-popup-card h-[48px] px-[8px] flex items-center justify-between gap-[8px]'>
-            <div className='flex items-center gap-[6px] min-w-0'>
+        <div className='m3-surface-bar h-[52px] px-[10px] flex items-center justify-between gap-[8px]'>
+            <div className='flex items-center gap-[8px] min-w-0'>
                 {currentServiceInstanceKey && (
                     <Dropdown>
                         <DropdownTrigger>
                             <Button
                                 variant='flat'
                                 size='sm'
-                                className='h-[32px] px-[10px] gap-[6px] rounded-[8px] text-[13.5px] font-medium bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
+                                className='m3-btn-surface min-h-[2.25rem] h-auto py-[4px] px-[12px] gap-[6px] text-[0.85rem] font-medium'
                                 startContent={
                                     <img
                                         className='h-[17px] w-[17px] rounded-[4px] object-contain shrink-0'
@@ -73,7 +73,7 @@ export default function ControlArea(props) {
                                         }
                                     />
                                 }
-                                endContent={<MdExpandMore className='text-[15px] text-default-400 shrink-0' />}
+                                endContent={<MdExpandMore className='text-[16px] opacity-75 shrink-0' />}
                             >
                                 {getServiceSouceType(currentServiceInstanceKey) === ServiceSourceType.PLUGIN
                                     ? getInstanceName(
@@ -129,8 +129,8 @@ export default function ControlArea(props) {
                             <Button
                                 variant='flat'
                                 size='sm'
-                                className='h-[32px] px-[10px] gap-[4px] rounded-[8px] text-[13.5px] font-medium bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
-                                endContent={<MdExpandMore className='text-[15px] text-default-400 shrink-0' />}
+                                className='m3-btn-surface min-h-[2.25rem] h-auto py-[4px] px-[12px] gap-[4px] text-[0.85rem] font-medium'
+                                endContent={<MdExpandMore className='text-[16px] opacity-75 shrink-0' />}
                             >
                                 {t(`languages.${language}`)}
                             </Button>
@@ -151,11 +151,11 @@ export default function ControlArea(props) {
                 )}
             </div>
 
-            <div className='flex items-center gap-[6px] shrink-0'>
+            <div className='flex items-center gap-[8px] shrink-0'>
                 <Button
                     variant='flat'
                     size='sm'
-                    className='h-[32px] px-[12px] rounded-[8px] text-[13.5px] font-medium bg-default-100/80 dark:bg-white/[0.06] text-foreground hover:bg-default-200/70 dark:hover:bg-white/[0.1] transition-colors'
+                    className='m3-btn-tonal min-h-[2.25rem] h-auto py-[4px] px-[14px] text-[0.85rem] font-medium'
                     startContent={<GiCycle className='text-[15px]' />}
                     onPress={() => {
                         setRecognizeFlag(nanoid());
@@ -164,10 +164,8 @@ export default function ControlArea(props) {
                     {t('recognize.recognize')}
                 </Button>
                 <Button
-                    variant='flat'
-                    color='primary'
                     size='sm'
-                    className='h-[32px] px-[12px] rounded-[8px] text-[13.5px] font-medium'
+                    className='m3-btn-filled min-h-[2.25rem] h-auto py-[4px] px-[16px] text-[0.85rem] font-medium'
                     startContent={<HiTranslate className='text-[16px]' />}
                     isDisabled={!text}
                     onPress={async () => {

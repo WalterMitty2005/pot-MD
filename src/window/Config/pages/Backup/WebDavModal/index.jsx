@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useToastStyle } from '../../../../../hooks';
 import * as webdav from '../utils/webdav';
+import { reloadAfterRestore } from '../utils/sync';
 
 export default function WebDavModal(props) {
     const { isOpen, onOpenChange, url, username, password } = props;
@@ -39,7 +40,8 @@ export default function WebDavModal(props) {
 
     const getBackup = async (name, onClose) => {
         webdav.get(url, username, password, name).then(
-            () => {
+            async () => {
+                await reloadAfterRestore();
                 setDownloading(
                     downloading.map(() => {
                         return false;

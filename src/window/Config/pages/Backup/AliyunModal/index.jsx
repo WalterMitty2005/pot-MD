@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useToastStyle } from '../../../../../hooks';
 import * as aliyun from '../utils/aliyun';
+import { reloadAfterRestore } from '../utils/sync';
 
 export default function AliyunModal(props) {
     const { isOpen, onOpenChange, accessToken, refreshToken } = props;
@@ -39,7 +40,8 @@ export default function AliyunModal(props) {
 
     const getBackup = async (name, onClose) => {
         aliyun.get(accessToken, name).then(
-            () => {
+            async () => {
+                await reloadAfterRestore();
                 setDownloading(
                     downloading.map(() => {
                         return false;

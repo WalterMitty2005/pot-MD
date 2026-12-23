@@ -124,22 +124,20 @@ export default function Recognize() {
     return (
         pluginList &&
         serviceInstanceConfigMap !== null && (
-            <div className='pot-popup-shell'>
+            <div className='m3-window-shell'>
                 <div
-                    className={`pot-popup-header ${osType === 'Darwin' ? 'justify-end' : ''}`}
+                    className={`m3-top-bar ${osType === 'Darwin' ? 'justify-end' : ''}`}
                     data-tauri-drag-region='true'
                 >
                     {osType !== 'Darwin' && (
                         <div
-                            className='flex items-center gap-[7px] pl-[2px] pointer-events-none'
+                            className='flex items-center gap-[8px] pointer-events-none'
                             data-tauri-drag-region='true'
                         >
-                            <span className='flex items-center justify-center w-[24px] h-[24px] rounded-[7px] bg-primary/12 text-primary'>
-                                <MdDocumentScanner className='text-[15px]' />
+                            <span className='m3-brand-badge'>
+                                <MdDocumentScanner className='text-[16px]' />
                             </span>
-                            <span className='text-[15px] font-semibold tracking-tight text-foreground'>
-                                {t('config.recognize.title')}
-                            </span>
+                            <span className='m3-top-title'>{t('config.recognize.title')}</span>
                         </div>
                     )}
 
@@ -148,7 +146,7 @@ export default function Recognize() {
                         data-tauri-drag-region='true'
                     />
 
-                    <div className='flex items-center gap-[4px]'>
+                    <div className='flex items-center gap-[6px]'>
                         <Tooltip
                             content={t('translate.ask_ai_tip')}
                             placement='bottom'
@@ -160,20 +158,18 @@ export default function Recognize() {
                                 onMouseDown={captureSelection}
                                 onPress={handleOpenAsk}
                                 startContent={<HiSparkles className='text-[15px] shrink-0' />}
-                                className='h-[28px] min-w-0 px-[10px] gap-[4px] rounded-[8px] text-[13.5px] font-medium bg-primary/12 text-primary hover:bg-primary/20 transition-colors'
+                                className='m3-btn-tonal min-h-[2rem] h-auto py-[4px] min-w-0 px-[12px] gap-[6px] text-[0.85rem] font-medium tracking-[0.1px]'
                             >
                                 {t('translate.ask_ai')}
                             </Button>
                         </Tooltip>
-
-                        <div className='w-[1px] h-[14px] bg-default-200/80 dark:bg-white/10 mx-[2px]' />
 
                         <Button
                             isIconOnly
                             size='sm'
                             variant='light'
                             disableAnimation
-                            className={`pot-popup-icon-btn ${pined ? '!text-primary !bg-primary/12' : ''}`}
+                            className={`m3-icon-btn ${pined ? 'm3-icon-btn-active' : ''}`}
                             onPress={() => {
                                 if (pined) {
                                     if (closeOnBlur) {
@@ -194,24 +190,22 @@ export default function Recognize() {
                             size='sm'
                             variant='light'
                             disableAnimation
-                            className={`pot-popup-icon-btn hover:!text-danger hover:!bg-danger/10 ${
-                                osType === 'Darwin' ? 'hidden' : ''
-                            }`}
+                            className={`m3-icon-btn m3-close-btn ${osType === 'Darwin' ? 'hidden' : ''}`}
                             onPress={() => {
                                 void appWindow.close();
                             }}
                         >
-                            <MdClose className='text-[17px]' />
+                            <MdClose className='text-[18px]' />
                         </Button>
                     </div>
                 </div>
 
-                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[10px] px-[10px] pt-[10px]'>
+                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[12px] px-[12px] pt-[4px]'>
                     <ImageArea />
                     <TextArea serviceInstanceConfigMap={serviceInstanceConfigMap} />
                 </div>
 
-                <div className='shrink-0 px-[10px] py-[10px]'>
+                <div className='shrink-0 px-[12px] py-[12px]'>
                     <ControlArea
                         serviceInstanceList={serviceInstanceList}
                         serviceInstanceConfigMap={serviceInstanceConfigMap}

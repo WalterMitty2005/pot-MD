@@ -53,6 +53,16 @@
                 "server_port_change": "監聽連接埠已變更，請重新啟動應用程式以使變更生效",
                 "app_language": "顯示語言",
                 "app_theme": "主題",
+                "app_theme_color": "主題色",
+                "theme_color": {
+                    "blue": "Google 藍",
+                    "purple": "經典紫",
+                    "green": "翡翠綠",
+                    "teal": "青瓷青",
+                    "orange": "暖陶橙",
+                    "pink": "玫瑰粉",
+                    "custom": "自訂主題色"
+                },
                 "theme": {
                     "light": "淺色主題",
                     "dark": "深色主題",
@@ -180,7 +190,18 @@
             },
             "history": {
                 "label": "歷史記錄",
-                "title": "歷史記錄"
+                "title": "歷史記錄",
+                "all": "全部",
+                "translate": "翻譯",
+                "image_translate": "截圖翻譯",
+                "recognize": "文字辨識",
+                "search_placeholder": "搜尋原文或結果…",
+                "empty": "尚無歷史記錄",
+                "results_count": "{{count}} 個結果",
+                "source_text": "原文",
+                "result_text": "結果",
+                "delete_group": "刪除整組",
+                "delete_item": "刪除此條"
             },
             "backup": {
                 "label": "備份設定",
@@ -541,6 +562,13 @@
             "delete_chat": "刪除對話",
             "empty_title": "有什麼可以幫你？",
             "empty_hint": "輸入問題後按 Enter 送出，Shift+Enter 換行"
+        },
+        "tray": {
+            "dark_mode": "深色模式",
+            "clipboard_monitor": "偵聽剪貼簿",
+            "copy_both": "雙語",
+            "restart": "重啟應用",
+            "quit": "退出"
         }
     }
 }

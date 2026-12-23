@@ -9,15 +9,18 @@ import { CardBody } from '@nextui-org/react';
 import { Dropdown } from '@nextui-org/react';
 import { info } from 'tauri-plugin-log-api';
 import { Button } from '@nextui-org/react';
-import { Switch } from '@nextui-org/react';
+import { Switch, Slider } from '@nextui-org/react';
 import 'flag-icons/css/flag-icons.min.css';
 import { Input } from '@nextui-org/react';
 import { Card } from '@nextui-org/react';
 import { invoke } from '@tauri-apps/api';
 import { useTheme } from 'next-themes';
+import { Tooltip } from '@nextui-org/react';
+import { MdCheck, MdPalette } from 'react-icons/md';
 
 import { useConfig } from '../../../../hooks/useConfig';
 import { LanguageFlag } from '../../../../utils/language';
+import { applyM3ThemeColor, DEFAULT_M3_SEED, M3_THEME_PRESETS } from '../../../../utils/m3Theme';
 import { useToastStyle } from '../../../../hooks';
 import { osType } from '../../../../utils/env';
 
@@ -30,9 +33,17 @@ export default function General() {
     const [serverPort, setServerPort] = useConfig('server_port', 60828);
     const [appLanguage, setAppLanguage] = useConfig('app_language', 'en');
     const [appTheme, setAppTheme] = useConfig('app_theme', 'system');
+    const [appThemeColor, setAppThemeColor] = useConfig('app_theme_color', DEFAULT_M3_SEED);
     const [appFont, setAppFont] = useConfig('app_font', 'default');
     const [appFallbackFont, setAppFallbackFont] = useConfig('app_fallback_font', 'default');
     const [appFontSize, setAppFontSize] = useConfig('app_font_size', 16);
+    const [fontSizeDraft, setFontSizeDraft] = useState(16);
+
+    useEffect(() => {
+        if (appFontSize !== null && appFontSize !== undefined) {
+            setFontSizeDraft(Number(appFontSize) || 16);
+        }
+    }, [appFontSize]);
     const [transparent, setTransparent] = useConfig('transparent', true);
     const [devMode, setDevMode] = useConfig('dev_mode', false);
     const [trayClickEvent, setTrayClickEvent] = useConfig('tray_click_event', 'config');
@@ -43,8 +54,17 @@ export default function General() {
     const [proxyPassword, setProxyPassword] = useConfig('proxy_password', '');
     const [noProxy, setNoProxy] = useConfig('no_proxy', 'localhost,127.0.0.1');
     const { t, i18n } = useTranslation();
-    const { setTheme } = useTheme();
+    const { setTheme, resolvedTheme } = useTheme();
     const toastStyle = useToastStyle();
+
+    const activeThemeColor = (appThemeColor || DEFAULT_M3_SEED).toLowerCase();
+    const isCustomColor = !M3_THEME_PRESETS.some((p) => p.hex.toLowerCase() === activeThemeColor);
+
+    const handleSelectThemeColor = (hex) => {
+        const nextHex = String(hex || DEFAULT_M3_SEED).toLowerCase();
+        setAppThemeColor(nextHex);
+        applyM3ThemeColor(nextHex, resolvedTheme === 'dark');
+    };
 
     const languageName = {
         zh_cn: '简体中文',
@@ -327,6 +347,61 @@ export default function General() {
                         )}
                     </div>
                     <div className='config-item'>
+                        <h3 className='my-auto'>{t('config.general.app_theme_color')}</h3>
+                        {appThemeColor !== null && (
+                            <div className='flex items-center gap-[8px] flex-wrap justify-end'>
+                                {M3_THEME_PRESETS.map((preset) => {
+                                    const selected = activeThemeColor === preset.hex.toLowerCase();
+                                    return (
+                                        <Tooltip
+                                            key={preset.id}
+                                            content={t(`config.general.theme_color.${preset.nameKey}`)}
+                                            delay={300}
+                                        >
+                                            <button
+                                                type='button'
+                                                aria-label={t(`config.general.theme_color.${preset.nameKey}`)}
+                                                onClick={() => handleSelectThemeColor(preset.hex)}
+                                                className={`w-[28px] h-[28px] rounded-full flex items-center justify-center transition-transform duration-150 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)] ${
+                                                    selected
+                                                        ? 'ring-2 ring-offset-2 ring-[var(--md-sys-color-primary)] ring-offset-[var(--md-sys-color-surface-container-lowest)] dark:ring-offset-[var(--md-sys-color-surface-container)] scale-105'
+                                                        : 'ring-1 ring-black/10 dark:ring-white/15'
+                                                }`}
+                                                style={{ backgroundColor: preset.hex }}
+                                            >
+                                                {selected && <MdCheck className='text-white text-[16px]' />}
+                                            </button>
+                                        </Tooltip>
+                                    );
+                                })}
+                                <Tooltip
+                                    content={t('config.general.theme_color.custom')}
+                                    delay={300}
+                                >
+                                    <label
+                                        className={`relative w-[28px] h-[28px] rounded-full flex items-center justify-center cursor-pointer transition-transform duration-150 hover:scale-110 overflow-hidden ${
+                                            isCustomColor
+                                                ? 'ring-2 ring-offset-2 ring-[var(--md-sys-color-primary)] ring-offset-[var(--md-sys-color-surface-container-lowest)] dark:ring-offset-[var(--md-sys-color-surface-container)] scale-105'
+                                                : 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] ring-1 ring-[var(--md-sys-color-outline-variant)]'
+                                        }`}
+                                        style={isCustomColor ? { backgroundColor: activeThemeColor } : undefined}
+                                    >
+                                        <MdPalette
+                                            className={`text-[15px] ${isCustomColor ? 'text-white' : ''}`}
+                                        />
+                                        <input
+                                            type='color'
+                                            aria-label={t('config.general.theme_color.custom')}
+                                            value={activeThemeColor}
+                                            onChange={(e) => handleSelectThemeColor(e.target.value)}
+                                            className='absolute inset-0 opacity-0 cursor-pointer w-full h-full'
+                                        />
+                                    </label>
+                                </Tooltip>
+                            </div>
+                        )}
+                    </div>
+                    <div className='config-item'>
                         <h3 className='my-auto'>{t('config.general.app_font')}</h3>
                         {appFont !== null && fontList !== null && (
                             <Dropdown>
@@ -417,29 +492,32 @@ export default function General() {
                         )}
                     </div>
                     <div className='config-item'>
-                        <h3 className='my-auto mx-0'>{t('config.general.font_size.title')}</h3>
+                        <h3 className='my-auto mx-0 shrink-0'>{t('config.general.font_size.title')}</h3>
                         {appFontSize !== null && (
-                            <Dropdown>
-                                <DropdownTrigger>
-                                    <Button variant='bordered'>{t(`config.general.font_size.${appFontSize}`)}</Button>
-                                </DropdownTrigger>
-                                <DropdownMenu
-                                    aria-label='window position'
-                                    className='max-h-[50vh] overflow-y-auto'
-                                    onAction={(key) => {
-                                        document.documentElement.style.fontSize = `${key}px`;
-                                        setAppFontSize(key);
+                            <div className='flex items-center gap-[12px] w-[260px] max-w-[60%]'>
+                                <Slider
+                                    aria-label={t('config.general.font_size.title')}
+                                    size='sm'
+                                    color='primary'
+                                    minValue={10}
+                                    maxValue={28}
+                                    step={1}
+                                    value={fontSizeDraft}
+                                    onChange={(val) => {
+                                        const n = Array.isArray(val) ? val[0] : val;
+                                        setFontSizeDraft(n);
+                                        document.documentElement.style.fontSize = `${n}px`;
                                     }}
-                                >
-                                    <DropdownItem key={10}>{t(`config.general.font_size.10`)}</DropdownItem>
-                                    <DropdownItem key={12}>{t(`config.general.font_size.12`)}</DropdownItem>
-                                    <DropdownItem key={14}>{t(`config.general.font_size.14`)}</DropdownItem>
-                                    <DropdownItem key={16}>{t(`config.general.font_size.16`)}</DropdownItem>
-                                    <DropdownItem key={18}>{t(`config.general.font_size.18`)}</DropdownItem>
-                                    <DropdownItem key={20}>{t(`config.general.font_size.20`)}</DropdownItem>
-                                    <DropdownItem key={24}>{t(`config.general.font_size.24`)}</DropdownItem>
-                                </DropdownMenu>
-                            </Dropdown>
+                                    onChangeEnd={(val) => {
+                                        const n = Array.isArray(val) ? val[0] : val;
+                                        setAppFontSize(n);
+                                    }}
+                                    className='flex-1'
+                                />
+                                <span className='min-w-[44px] text-right text-[0.875rem] font-medium tabular-nums text-[var(--md-sys-color-on-surface-variant)]'>
+                                    {fontSizeDraft}px
+                                </span>
+                            </div>
                         )}
                     </div>
                     <div className={`config-item ${osType !== 'Windows_NT' && 'hidden'}`}>

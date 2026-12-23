@@ -53,6 +53,16 @@
                 "server_port_change": "监听端口已更改，重启应用生效",
                 "app_language": "显示语言",
                 "app_theme": "应用主题",
+                "app_theme_color": "主题色",
+                "theme_color": {
+                    "blue": "谷歌蓝",
+                    "purple": "经典紫",
+                    "green": "翡翠绿",
+                    "teal": "青瓷青",
+                    "orange": "暖陶橙",
+                    "pink": "玫瑰粉",
+                    "custom": "自定义主题色"
+                },
                 "app_font": "字体",
                 "app_fallback_font": "后备字体",
                 "font_size": {
@@ -180,7 +190,18 @@
             },
             "history": {
                 "label": "历史记录",
-                "title": "历史记录"
+                "title": "历史记录",
+                "all": "全部",
+                "translate": "翻译",
+                "image_translate": "截图翻译",
+                "recognize": "文字识别",
+                "search_placeholder": "搜索原文或结果…",
+                "empty": "暂无历史记录",
+                "results_count": "{{count}} 个结果",
+                "source_text": "原文",
+                "result_text": "结果",
+                "delete_group": "删除整组",
+                "delete_item": "删除此条"
             },
             "backup": {
                 "label": "备份设置",
@@ -548,6 +569,13 @@
             "delete_chat": "删除对话",
             "empty_title": "有什么可以帮你？",
             "empty_hint": "输入问题后按 Enter 发送，Shift+Enter 换行"
+        },
+        "tray": {
+            "dark_mode": "夜间模式",
+            "clipboard_monitor": "监听剪切板",
+            "copy_both": "双语",
+            "restart": "重启应用",
+            "quit": "退出"
         }
     }
 }

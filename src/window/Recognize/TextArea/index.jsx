@@ -15,6 +15,7 @@ import Markdown, { looksLikeMarkdown } from '../../Translate/components/TargetAr
 import { getServiceName, getServiceSouceType, ServiceSourceType } from '../../../utils/service_instance';
 import { currentServiceInstanceKeyAtom, languageAtom, recognizeFlagAtom } from '../ControlArea';
 import { invoke_plugin } from '../../../utils/invoke_plugin';
+import { addHistoryRecord } from '../../../utils/history';
 import * as builtinServices from '../../../services/recognize';
 import { useConfig, useToastStyle } from '../../../hooks';
 import { base64Atom } from '../ImageArea';
@@ -29,6 +30,7 @@ export default function TextArea(props) {
     const [deleteNewline] = useConfig('recognize_delete_newline', false);
     const [hideWindow] = useConfig('recognize_hide_window', false);
     const [markdownRender] = useConfig('recognize_markdown_render', true);
+    const [historyDisable] = useConfig('history_disable', false);
     const [appFontSize] = useConfig('app_font_size', 16);
     const popupFontSize = (Number(appFontSize) || 16) + 2;
     const recognizeFlag = useAtomValue(recognizeFlagAtom);
@@ -81,6 +83,16 @@ export default function TextArea(props) {
                                 }
                                 setText(v);
                                 setLoading(false);
+                                if (!historyDisable && v) {
+                                    addHistoryRecord({
+                                        text: v,
+                                        source: language || 'auto',
+                                        target: 'recognize',
+                                        service: currentServiceInstanceKey,
+                                        result: v,
+                                        recordType: 'recognize',
+                                    }).catch(() => {});
+                                }
                                 if (autoCopy) {
                                     writeText(v).then(() => {
                                         if (hideWindow) {
@@ -122,6 +134,16 @@ export default function TextArea(props) {
                                 }
                                 setText(v);
                                 setLoading(false);
+                                if (!historyDisable && v) {
+                                    addHistoryRecord({
+                                        text: v,
+                                        source: language || 'auto',
+                                        target: 'recognize',
+                                        service: currentServiceInstanceKey,
+                                        result: v,
+                                        recordType: 'recognize',
+                                    }).catch(() => {});
+                                }
                                 if (autoCopy) {
                                     writeText(v).then(() => {
                                         if (hideWindow) {
@@ -150,10 +172,10 @@ export default function TextArea(props) {
     return (
         <Card
             shadow='none'
-            className='pot-popup-input-card overflow-hidden h-full flex flex-col'
+            className='m3-input-card overflow-hidden h-full flex flex-col'
         >
             <Toaster />
-            <CardBody className='bg-transparent flex-1 min-h-0 px-[12px] pt-[10px] pb-[8px] overflow-y-auto'>
+            <CardBody className='bg-transparent flex-1 min-h-0 px-[14px] pt-[12px] pb-[10px] overflow-y-auto'>
                 {loading ? (
                     <div className='space-y-3 py-[4px]'>
                         <Skeleton className='w-3/5 rounded-lg'>
@@ -179,7 +201,7 @@ export default function TextArea(props) {
                             ) : (
                                 <textarea
                                     value={text}
-                                    className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-foreground'
+                                    className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-[var(--md-sys-color-on-surface)]'
                                     style={{ fontSize: `${popupFontSize}px` }}
                                     onChange={(e) => {
                                         setText(e.target.value);
@@ -190,7 +212,7 @@ export default function TextArea(props) {
                             <textarea
                                 value={error}
                                 readOnly
-                                className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-danger'
+                                className='bg-transparent h-full w-full resize-none focus:outline-none leading-relaxed text-[var(--md-sys-color-error)]'
                                 style={{ fontSize: `${popupFontSize}px` }}
                                 onChange={(e) => {
                                     setText(e.target.value);
@@ -200,14 +222,14 @@ export default function TextArea(props) {
                     </>
                 )}
             </CardBody>
-            <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-start px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
-                <div className='flex items-center gap-[2px]'>
+            <CardFooter className='m3-card-footer justify-start'>
+                <div className='flex items-center gap-[4px]'>
                     <Tooltip content={t('recognize.copy_text')}>
                         <Button
                             isIconOnly
                             size='sm'
                             variant='light'
-                            className='pot-popup-toolbar-btn'
+                            className='m3-toolbar-btn'
                             isDisabled={!text}
                             onPress={() => {
                                 writeText(text).then(() => {
@@ -227,16 +249,16 @@ export default function TextArea(props) {
                             isIconOnly
                             size='sm'
                             variant='light'
-                            className='pot-popup-toolbar-btn'
+                            className='m3-toolbar-btn'
                             isDisabled={!text || markdownRender === false}
                             onPress={() => {
                                 setMarkdownForce(!useMarkdown);
                             }}
                         >
                             {useMarkdown ? (
-                                <TbMarkdownOff className='text-[16px]' />
+                                <TbMarkdownOff className='text-[17px]' />
                             ) : (
-                                <TbMarkdown className='text-[16px]' />
+                                <TbMarkdown className='text-[17px]' />
                             )}
                         </Button>
                     </Tooltip>
@@ -245,13 +267,13 @@ export default function TextArea(props) {
                             isIconOnly
                             variant='light'
                             size='sm'
-                            className='pot-popup-toolbar-btn'
+                            className='m3-toolbar-btn'
                             isDisabled={!text}
                             onPress={() => {
                                 setText(text.replace(/\-\s+/g, '').replace(/\s+/g, ' '));
                             }}
                         >
-                            <MdSmartButton className='text-[16px]' />
+                            <MdSmartButton className='text-[17px]' />
                         </Button>
                     </Tooltip>
                     <Tooltip content={t('recognize.delete_space')}>
@@ -259,13 +281,13 @@ export default function TextArea(props) {
                             isIconOnly
                             variant='light'
                             size='sm'
-                            className='pot-popup-toolbar-btn'
+                            className='m3-toolbar-btn'
                             isDisabled={!text}
                             onPress={() => {
                                 setText(text.replaceAll(' ', ''));
                             }}
                         >
-                            <CgSpaceBetween className='text-[16px]' />
+                            <CgSpaceBetween className='text-[17px]' />
                         </Button>
                     </Tooltip>
                 </div>

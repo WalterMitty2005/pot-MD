@@ -37,8 +37,9 @@ import Markdown, { looksLikeMarkdown } from './Markdown';
 import * as builtinCollectionServices from '../../../../services/collection';
 import { sourceLanguageAtom, targetLanguageAtom } from '../LanguageArea';
 import { useConfig, useToastStyle, useVoice } from '../../../../hooks';
-import { sourceTextAtom, detectLanguageAtom } from '../SourceArea';
+import { sourceTextAtom, detectLanguageAtom, windowTypeAtom } from '../SourceArea';
 import { invoke_plugin } from '../../../../utils/invoke_plugin';
+import { addHistoryRecord } from '../../../../utils/history';
 import { store } from '../../../../utils/store';
 import * as builtinServices from '../../../../services/translate';
 import * as builtinTtsServices from '../../../../services/tts';
@@ -83,6 +84,7 @@ export default function TargetArea(props) {
     const sourceText = useAtomValue(sourceTextAtom);
     const sourceLanguage = useAtomValue(sourceLanguageAtom);
     const targetLanguage = useAtomValue(targetLanguageAtom);
+    const windowType = useAtomValue(windowTypeAtom);
     const [autoCopy] = useConfig('translate_auto_copy', 'disable');
     const [hideWindow] = useConfig('translate_hide_window', false);
     const [clipboardMonitor] = useConfig('clipboard_monitor', false);
@@ -141,28 +143,16 @@ export default function TargetArea(props) {
         clipboardMonitor,
     ]);
 
-    // todo: history panel use service instance key
     const addToHistory = async (text, source, target, serviceInstanceKey, result) => {
-        const db = await Database.load('sqlite:history.db');
-
-        await db
-            .execute(
-                'INSERT into history (text, source, target, service, result, timestamp) VALUES ($1, $2, $3, $4, $5, $6)',
-                [text, source, target, serviceInstanceKey, result, Date.now()]
-            )
-            .then(
-                (v) => {
-                    db.close();
-                },
-                (e) => {
-                    db.execute(
-                        'CREATE TABLE history(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL,source TEXT NOT NULL,target TEXT NOT NULL,service TEXT NOT NULL, result TEXT NOT NULL,timestamp INTEGER NOT NULL)'
-                    ).then(() => {
-                        db.close();
-                        addToHistory(text, source, target, serviceInstanceKey, result);
-                    });
-                }
-            );
+        const recordType = windowType === '[IMAGE_TRANSLATE]' ? 'image_translate' : 'translate';
+        await addHistoryRecord({
+            text,
+            source,
+            target,
+            service: serviceInstanceKey,
+            result,
+            recordType,
+        });
     };
 
     function invokeOnce(fn) {
@@ -220,7 +210,7 @@ export default function TargetArea(props) {
                                 sourceText.trim(),
                                 detectLanguage,
                                 newTargetLanguage,
-                                translateServiceName,
+                                currentTranslateServiceInstanceKey,
                                 typeof v === 'string' ? v.trim() : v
                             );
                         }
@@ -402,14 +392,14 @@ export default function TargetArea(props) {
     return (
         <Card
             shadow='none'
-            className='pot-popup-card overflow-hidden'
+            className='m3-card overflow-hidden'
         >
             <Toaster />
             <CardHeader
-                className={`flex items-center justify-between py-0 px-[6px] bg-content2/60 dark:bg-content2/70 h-[38px] ${
+                className={`flex items-center justify-between py-[4px] px-[10px] min-h-[2.625rem] bg-[var(--md-sys-color-surface-container-low)] dark:bg-[var(--md-sys-color-surface-container-high)] ${
                     hide
-                        ? 'rounded-[12px]'
-                        : 'rounded-t-[12px] border-b border-default-200/50 dark:border-white/[0.06]'
+                        ? 'rounded-[16px]'
+                        : 'rounded-t-[16px] border-b border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_45%,transparent)]'
                 }`}
                 {...drag}
             >
@@ -420,7 +410,7 @@ export default function TargetArea(props) {
                             <Button
                                 size='sm'
                                 variant='light'
-                                className='h-[30px] px-[6px] gap-[6px] rounded-[8px] text-[14px] font-medium text-foreground bg-transparent hover:bg-default-100/70 dark:hover:bg-white/[0.06]'
+                                className='min-h-[2rem] h-auto py-[4px] px-[8px] gap-[8px] rounded-full text-[0.9rem] font-medium text-[var(--md-sys-color-on-surface)] bg-transparent hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)]'
                                 startContent={
                                     whetherPluginService(currentTranslateServiceInstanceKey) ? (
                                         <img
@@ -506,13 +496,12 @@ export default function TargetArea(props) {
                     />
                 </div>
                 {/* content collapse */}
-                <div className='flex items-center gap-[4px] shrink-0'>
+                <div className='flex items-center gap-[6px] shrink-0'>
                     {manualMode && result === '' && error === '' && !isLoading && (
                         <Button
                             size='sm'
                             variant='flat'
-                            color='primary'
-                            className='h-[26px] min-w-0 px-[9px] rounded-[7px] text-[13px] font-medium'
+                            className='m3-btn-tonal min-h-[1.75rem] h-auto py-[3px] min-w-0 px-[12px] text-[0.8125rem] font-medium'
                             onPress={() => {
                                 translate();
                             }}
@@ -524,7 +513,7 @@ export default function TargetArea(props) {
                         size='sm'
                         isIconOnly
                         variant='light'
-                        className='pot-popup-toolbar-btn'
+                        className='m3-toolbar-btn'
                         onPress={() => setHide(!hide)}
                     >
                         {hide ? (
@@ -538,7 +527,7 @@ export default function TargetArea(props) {
             <animated.div style={{ ...springs }}>
                 <div ref={boundRef}>
                     {/* result content */}
-                    <CardBody className={`px-[12px] pt-[10px] pb-[8px] ${hide ? 'h-0 !p-0' : ''}`}>
+                    <CardBody className={`px-[14px] pt-[12px] pb-[10px] ${hide ? 'h-0 !p-0' : ''}`}>
                         {typeof result === 'string' ? (
                             useMarkdown ? (
                                 <Markdown
@@ -681,18 +670,16 @@ export default function TargetArea(props) {
                         )}
                     </CardBody>
                     <CardFooter
-                        className={`bg-transparent rounded-none rounded-b-[12px] flex items-center gap-[2px] px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06] ${
-                            hide ? 'hidden' : ''
-                        }`}
+                        className={`m3-card-footer gap-[4px] ${hide ? 'hidden' : ''}`}
                     >
-                        <div className='flex items-center gap-[2px]'>
+                        <div className='flex items-center gap-[4px]'>
                             {/* speak button */}
                             <Tooltip content={t('translate.speak')}>
                                 <Button
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className='pot-popup-toolbar-btn'
+                                    className='m3-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={() => {
                                         handleSpeak().catch((e) => {
@@ -700,7 +687,7 @@ export default function TargetArea(props) {
                                         });
                                     }}
                                 >
-                                    <HiOutlineVolumeUp className='text-[16px]' />
+                                    <HiOutlineVolumeUp className='text-[17px]' />
                                 </Button>
                             </Tooltip>
                             {/* copy button */}
@@ -709,7 +696,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className='pot-popup-toolbar-btn'
+                                    className='m3-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={() => {
                                         writeText(result).then(() => {
@@ -730,7 +717,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className='pot-popup-toolbar-btn'
+                                    className='m3-toolbar-btn'
                                     isDisabled={
                                         typeof result !== 'string' || result === '' || markdownRender === false
                                     }
@@ -739,9 +726,9 @@ export default function TargetArea(props) {
                                     }}
                                 >
                                     {useMarkdown ? (
-                                        <TbMarkdownOff className='text-[16px]' />
+                                        <TbMarkdownOff className='text-[17px]' />
                                     ) : (
-                                        <TbMarkdown className='text-[16px]' />
+                                        <TbMarkdown className='text-[17px]' />
                                     )}
                                 </Button>
                             </Tooltip>
@@ -751,7 +738,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className='pot-popup-toolbar-btn'
+                                    className='m3-toolbar-btn'
                                     isDisabled={typeof result !== 'string' || result === ''}
                                     onPress={async () => {
                                         setError('');
@@ -874,7 +861,7 @@ export default function TargetArea(props) {
                                     isIconOnly
                                     variant='light'
                                     size='sm'
-                                    className={`pot-popup-toolbar-btn ${error === '' ? 'hidden' : ''}`}
+                                    className={`m3-toolbar-btn ${error === '' ? 'hidden' : ''}`}
                                     onPress={() => {
                                         setError('');
                                         setResult('');
@@ -893,7 +880,7 @@ export default function TargetArea(props) {
                                             isIconOnly
                                             variant='light'
                                             size='sm'
-                                            className='pot-popup-toolbar-btn'
+                                            className='m3-toolbar-btn'
                                             onPress={async () => {
                                                 if (
                                                     getServiceSouceType(collectionServiceInstanceName) ===

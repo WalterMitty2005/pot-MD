@@ -21,6 +21,7 @@ import WebDavModal from './WebDavModal';
 import AliyunModal from './AliyunModal';
 import * as local from './utils/local';
 import * as aliyun from './utils/aliyun';
+import { flushBeforeBackup, reloadAfterRestore } from './utils/sync';
 
 let refreshTimer = null;
 
@@ -49,6 +50,8 @@ export default function Backup() {
 
     const onBackup = async () => {
         setUploading(true);
+        // 备份前强制将所有设置项（含主题色、字号、AI 问答记录、划词弹窗配置等）落盘
+        await flushBeforeBackup();
         const time = new Date();
         const fileName = `${osType}-${time.getFullYear()}-${
             time.getMonth() + 1
@@ -93,7 +96,8 @@ export default function Backup() {
                 break;
             case 'local':
                 local.get().then(
-                    () => {
+                    async () => {
+                        await reloadAfterRestore();
                         toast.success(t('config.backup.load_success'), { style: toastStyle });
                     },
                     (e) => {

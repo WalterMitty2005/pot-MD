@@ -627,3 +627,88 @@ pub fn updater_window() {
     window.set_size(tauri::LogicalSize::new(600, 400)).unwrap();
     window.center().unwrap();
 }
+
+/// 启动时预创建隐藏的 M3 托盘菜单浮窗，确保右键托盘时零延迟弹出
+#[cfg(target_os = "windows")]
+pub fn init_tray_menu_window() {
+    if APP.get().is_none() {
+        return;
+    }
+    let app_handle = APP.get().unwrap();
+    if app_handle.get_window("tray_menu").is_some() {
+        return;
+    }
+    if let Ok(window) = tauri::WindowBuilder::new(
+        app_handle,
+        "tray_menu",
+        tauri::WindowUrl::App("index.html".into()),
+    )
+    .title("Tray Menu")
+    .additional_browser_args("--disable-web-security")
+    .visible(false)
+    .focused(false)
+    .transparent(true)
+    .decorations(false)
+    .always_on_top(true)
+    .resizable(false)
+    .skip_taskbar(true)
+    .build()
+    {
+        set_shadow(&window, true).unwrap_or_default();
+    }
+}
+
+/// 在托盘右键点击位置弹出 M3 自定义托盘菜单浮窗（自动夹紧在屏幕可见区内）
+#[cfg(target_os = "windows")]
+pub fn show_tray_menu_window(click_pos: tauri::PhysicalPosition<f64>) {
+    let app_handle = match APP.get() {
+        Some(h) => h,
+        None => return,
+    };
+    if app_handle.get_window("tray_menu").is_none() {
+        init_tray_menu_window();
+    }
+    let window = match app_handle.get_window("tray_menu") {
+        Some(w) => w,
+        None => return,
+    };
+
+    let monitor = get_current_monitor(click_pos.x as i32, click_pos.y as i32);
+    let dpi = monitor.scale_factor();
+    let logical_w = 252.0;
+    let logical_h = 522.0;
+    let phys_w = (logical_w * dpi) as i32;
+    let phys_h = (logical_h * dpi) as i32;
+
+    let _ = window.set_size(tauri::PhysicalSize::new(phys_w as u32, phys_h as u32));
+
+    let m_pos = monitor.position();
+    let m_size = monitor.size();
+    let margin = (8.0 * dpi) as i32;
+
+    // 默认显示在点击点上方偏左（贴近系统托盘），若空间不足则自动夹紧到显示器内
+    let mut x = click_pos.x as i32 - phys_w / 2;
+    let mut y = click_pos.y as i32 - phys_h - margin;
+
+    let min_x = m_pos.x + margin;
+    let max_x = m_pos.x + m_size.width as i32 - phys_w - margin;
+    let min_y = m_pos.y + margin;
+    let max_y = m_pos.y + m_size.height as i32 - phys_h - margin;
+
+    if x < min_x {
+        x = min_x;
+    } else if x > max_x {
+        x = max_x;
+    }
+    if y < min_y {
+        // 如果托盘在屏幕顶部导致上方放不下，则放到点击点下方
+        y = (click_pos.y as i32 + margin).min(max_y).max(min_y);
+    } else if y > max_y {
+        y = max_y;
+    }
+
+    let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+    let _ = window.show();
+    let _ = window.set_focus();
+    let _ = window.emit("tray_menu_open", ());
+}

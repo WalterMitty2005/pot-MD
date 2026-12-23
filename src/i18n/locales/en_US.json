@@ -53,6 +53,16 @@
                 "server_port_change": "The listening port has been changed, Please restart the application for the changes to take effect",
                 "app_language": "Display Language",
                 "app_theme": "Theme",
+                "app_theme_color": "Theme Color",
+                "theme_color": {
+                    "blue": "Google Blue",
+                    "purple": "M3 Purple",
+                    "green": "Emerald",
+                    "teal": "Teal",
+                    "orange": "Terracotta",
+                    "pink": "Rose",
+                    "custom": "Custom color"
+                },
                 "app_font": "Font",
                 "app_fallback_font": "Fallback Font",
                 "font_size": {
@@ -180,7 +190,18 @@
             },
             "history": {
                 "label": "History",
-                "title": "History"
+                "title": "History",
+                "all": "All",
+                "translate": "Translate",
+                "image_translate": "Screenshot",
+                "recognize": "OCR",
+                "search_placeholder": "Search source or result…",
+                "empty": "No history yet",
+                "results_count": "{{count}} results",
+                "source_text": "Source",
+                "result_text": "Result",
+                "delete_group": "Delete group",
+                "delete_item": "Delete item"
             },
             "backup": {
                 "label": "Backup",
@@ -548,6 +569,13 @@
             "delete_chat": "Delete chat",
             "empty_title": "How can I help you?",
             "empty_hint": "Press Enter to send, Shift+Enter for a new line"
+        },
+        "tray": {
+            "dark_mode": "Dark Mode",
+            "clipboard_monitor": "Clipboard Monitor",
+            "copy_both": "Both",
+            "restart": "Restart",
+            "quit": "Quit"
         }
     }
 }

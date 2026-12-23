@@ -1,9 +1,13 @@
 use crate::clipboard::*;
 use crate::config::{get, set};
+use crate::popup::popup_set_enabled;
+use crate::window::ask_window;
 use crate::window::config_window;
 use crate::window::input_translate;
 use crate::window::ocr_recognize;
 use crate::window::ocr_translate;
+#[cfg(target_os = "windows")]
+use crate::window::show_tray_menu_window;
 use crate::window::updater_window;
 use log::info;
 use tauri::CustomMenuItem;
@@ -41,58 +45,68 @@ pub fn update_tray(app_handle: tauri::AppHandle, mut language: String, mut copy_
         "Update tray with language: {}, copy mode: {}",
         language, copy_mode
     );
-    tray_handle
-        .set_menu(match language.as_str() {
-            "en" => tray_menu_en(),
-            "zh_cn" => tray_menu_zh_cn(),
-            "zh_tw" => tray_menu_zh_tw(),
-            "ja" => tray_menu_ja(),
-            "ko" => tray_menu_ko(),
-            "fr" => tray_menu_fr(),
-            "de" => tray_menu_de(),
-            "ru" => tray_menu_ru(),
-            "pt_br" => tray_menu_pt_br(),
-            "fa" => tray_menu_fa(),
-            "uk" => tray_menu_uk(),
-            _ => tray_menu_en(),
-        })
-        .unwrap();
     #[cfg(not(target_os = "linux"))]
     tray_handle
-        .set_tooltip(&format!("pot {}", app_handle.package_info().version))
+        .set_tooltip(&format!("pot-MD {}", app_handle.package_info().version))
         .unwrap();
 
-    let enable_clipboard_monitor = match get("clipboard_monitor") {
-        Some(v) => v.as_bool().unwrap(),
-        None => {
-            set("clipboard_monitor", false);
-            false
+    // Windows 上右键使用自定义 M3 托盘浮窗，不挂载原生 Win32 菜单避免双菜单重叠
+    #[cfg(target_os = "windows")]
+    {
+        return;
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        tray_handle
+            .set_menu(match language.as_str() {
+                "en" => tray_menu_en(),
+                "zh_cn" => tray_menu_zh_cn(),
+                "zh_tw" => tray_menu_zh_tw(),
+                "ja" => tray_menu_ja(),
+                "ko" => tray_menu_ko(),
+                "fr" => tray_menu_fr(),
+                "de" => tray_menu_de(),
+                "ru" => tray_menu_ru(),
+                "pt_br" => tray_menu_pt_br(),
+                "fa" => tray_menu_fa(),
+                "uk" => tray_menu_uk(),
+                _ => tray_menu_en(),
+            })
+            .unwrap();
+
+        let enable_clipboard_monitor = match get("clipboard_monitor") {
+            Some(v) => v.as_bool().unwrap(),
+            None => {
+                set("clipboard_monitor", false);
+                false
+            }
+        };
+
+        tray_handle
+            .get_item("clipboard_monitor")
+            .set_selected(enable_clipboard_monitor)
+            .unwrap();
+
+        match copy_mode.as_str() {
+            "source" => tray_handle
+                .get_item("copy_source")
+                .set_selected(true)
+                .unwrap(),
+            "target" => tray_handle
+                .get_item("copy_target")
+                .set_selected(true)
+                .unwrap(),
+            "source_target" => tray_handle
+                .get_item("copy_source_target")
+                .set_selected(true)
+                .unwrap(),
+            "disable" => tray_handle
+                .get_item("copy_disable")
+                .set_selected(true)
+                .unwrap(),
+            _ => {}
         }
-    };
-
-    tray_handle
-        .get_item("clipboard_monitor")
-        .set_selected(enable_clipboard_monitor)
-        .unwrap();
-
-    match copy_mode.as_str() {
-        "source" => tray_handle
-            .get_item("copy_source")
-            .set_selected(true)
-            .unwrap(),
-        "target" => tray_handle
-            .get_item("copy_target")
-            .set_selected(true)
-            .unwrap(),
-        "source_target" => tray_handle
-            .get_item("copy_source_target")
-            .set_selected(true)
-            .unwrap(),
-        "disable" => tray_handle
-            .get_item("copy_disable")
-            .set_selected(true)
-            .unwrap(),
-        _ => {}
     }
 }
 
@@ -100,8 +114,13 @@ pub fn tray_event_handler<'a>(app: &'a AppHandle, event: SystemTrayEvent) {
     match event {
         #[cfg(target_os = "windows")]
         SystemTrayEvent::LeftClick { .. } => on_tray_click(),
+        #[cfg(target_os = "windows")]
+        SystemTrayEvent::RightClick { position, .. } => {
+            show_tray_menu_window(position);
+        }
         SystemTrayEvent::MenuItemClick { id, .. } => match id.as_str() {
             "input_translate" => on_input_translate_click(),
+            "ask_ai" => ask_window(),
             "copy_source" => on_auto_copy_click(app, "source"),
             "clipboard_monitor" => on_clipboard_monitor_click(app),
             "copy_target" => on_auto_copy_click(app, "target"),
@@ -116,6 +135,38 @@ pub fn tray_event_handler<'a>(app: &'a AppHandle, event: SystemTrayEvent) {
             "quit" => on_quit_click(app),
             _ => {}
         },
+        _ => {}
+    }
+}
+
+/// 供自定义 M3 托盘浮窗调用的统一动作命令（必须为 async，避免 Windows WebView2 创建窗口时主线程死锁）
+#[tauri::command(async)]
+pub async fn tray_action(app: AppHandle, action: String, value: Option<String>) {
+    match action.as_str() {
+        "input_translate" => on_input_translate_click(),
+        "ask_ai" => ask_window(),
+        "ocr_recognize" => on_ocr_recognize_click(),
+        "ocr_translate" => on_ocr_translate_click(),
+        "toggle_clipboard_monitor" => on_clipboard_monitor_click(&app),
+        "toggle_popup" => {
+            let current = get("popup_enabled")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let next = !current;
+            set("popup_enabled", next);
+            popup_set_enabled(next);
+            let _ = app.emit_all("popup_enabled_changed", next);
+        }
+        "set_auto_copy" => {
+            if let Some(mode) = value {
+                on_auto_copy_click(&app, &mode);
+            }
+        }
+        "config" => on_config_click(),
+        "check_update" => on_check_update_click(),
+        "view_log" => on_view_log_click(&app),
+        "restart" => on_restart_click(&app),
+        "quit" => on_quit_click(&app),
         _ => {}
     }
 }
@@ -152,6 +203,7 @@ fn on_clipboard_monitor_click(app: &AppHandle) {
     let current = !enable_clipboard_monitor;
     // Update Config File
     set("clipboard_monitor", current);
+    let _ = app.emit_all("clipboard_monitor_changed", current);
     // Update State and Start Monitor
     let state = app.state::<ClipboardMonitorEnableWrapper>();
     state
@@ -162,7 +214,8 @@ fn on_clipboard_monitor_click(app: &AppHandle) {
     if current {
         start_clipboard_monitor(app.app_handle());
     }
-    // Update Tray Menu Status
+    // Update Tray Menu Status (非 Windows 原生菜单)
+    #[cfg(not(target_os = "windows"))]
     app.tray_handle()
         .get_item("clipboard_monitor")
         .set_selected(current)

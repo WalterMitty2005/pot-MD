@@ -48,26 +48,26 @@ export default function ImageArea() {
     return (
         <Card
             shadow='none'
-            className='pot-popup-card overflow-hidden h-full flex flex-col'
+            className='m3-card overflow-hidden h-full flex flex-col'
         >
             <Toaster />
-            <CardBody className='bg-content2/35 dark:bg-content2/40 flex-1 min-h-0 p-[10px] flex items-center justify-center overflow-hidden'>
+            <CardBody className='bg-[var(--md-sys-color-surface-container-low)] dark:bg-[var(--md-sys-color-surface-container-high)] flex-1 min-h-0 p-[12px] flex items-center justify-center overflow-hidden'>
                 {base64 !== '' && (
                     <img
                         ref={imgRef}
                         draggable={false}
-                        className='object-contain max-h-full max-w-full rounded-[8px]'
+                        className='object-contain max-h-full max-w-full rounded-[12px]'
                         src={'data:image/png;base64,' + base64}
                     />
                 )}
             </CardBody>
-            <CardFooter className='bg-transparent rounded-none rounded-b-[12px] flex items-center justify-start px-[8px] py-[6px] border-t border-default-200/50 dark:border-white/[0.06]'>
+            <CardFooter className='m3-card-footer justify-start'>
                 <Tooltip content={t('recognize.copy_img')}>
                     <Button
                         isIconOnly
                         size='sm'
                         variant='light'
-                        className='pot-popup-toolbar-btn'
+                        className='m3-toolbar-btn'
                         isDisabled={base64 === ''}
                         onPress={async () => {
                             if (!imgRef.current) return;

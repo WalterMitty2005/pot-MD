@@ -12,7 +12,9 @@ import Recognize from './window/Recognize';
 import Updater from './window/Updater';
 import Popup from './window/Popup';
 import Ask from './window/Ask';
+import TrayMenu from './window/TrayMenu';
 import { store } from './utils/store';
+import { applyM3ThemeColor, DEFAULT_M3_SEED } from './utils/m3Theme';
 import Config from './window/Config';
 import { useConfig } from './hooks';
 import './style.css';
@@ -26,16 +28,18 @@ const windowMap = {
     updater: <Updater />,
     popup: <Popup />,
     ask: <Ask />,
+    tray_menu: <TrayMenu />,
 };
 
 export default function App() {
     const [devMode] = useConfig('dev_mode', false);
     const [appTheme] = useConfig('app_theme', 'system');
+    const [appThemeColor] = useConfig('app_theme_color', DEFAULT_M3_SEED);
     const [appLanguage] = useConfig('app_language', 'en');
     const [appFont] = useConfig('app_font', 'default');
     const [appFallbackFont] = useConfig('app_fallback_font', 'default');
     const [appFontSize] = useConfig('app_font_size', 16);
-    const { setTheme } = useTheme();
+    const { setTheme, resolvedTheme } = useTheme();
     const { i18n } = useTranslation();
 
     useEffect(() => {
@@ -55,7 +59,7 @@ export default function App() {
                 if (e.key.startsWith('F') && e.key.length > 1) {
                     e.preventDefault();
                 }
-                if (e.key === 'Escape' && appWindow.label !== 'ask') {
+                if (e.key === 'Escape' && appWindow.label !== 'ask' && appWindow.label !== 'tray_menu') {
                     await appWindow.close();
                 }
             });
@@ -68,7 +72,7 @@ export default function App() {
                 if (e.key.startsWith('F') && e.key.length > 1) {
                     e.preventDefault();
                 }
-                if (e.key === 'Escape' && appWindow.label !== 'ask') {
+                if (e.key === 'Escape' && appWindow.label !== 'ask' && appWindow.label !== 'tray_menu') {
                     await appWindow.close();
                 }
             });
@@ -101,6 +105,12 @@ export default function App() {
     }, [appTheme]);
 
     useEffect(() => {
+        if (appThemeColor !== null && resolvedTheme) {
+            applyM3ThemeColor(appThemeColor, resolvedTheme === 'dark');
+        }
+    }, [appThemeColor, resolvedTheme]);
+
+    useEffect(() => {
         if (appLanguage !== null) {
             i18n.changeLanguage(appLanguage);
         }
@@ -108,9 +118,13 @@ export default function App() {
 
     useEffect(() => {
         if (appFont !== null && appFallbackFont !== null) {
-            document.documentElement.style.fontFamily = `"${appFont === 'default' ? 'sans-serif' : appFont}","${
-                appFallbackFont === 'default' ? 'sans-serif' : appFallbackFont
-            }"`;
+            if (appFont === 'default' && appFallbackFont === 'default') {
+                document.documentElement.style.fontFamily = 'var(--md-ref-typeface-plain)';
+            } else {
+                document.documentElement.style.fontFamily = `"${appFont === 'default' ? 'sans-serif' : appFont}","${
+                    appFallbackFont === 'default' ? 'sans-serif' : appFallbackFont
+                }"`;
+            }
         }
         if (appFontSize !== null) {
             document.documentElement.style.fontSize = `${appFontSize}px`;

@@ -1,5 +1,36 @@
+/* M3 设置主界面内容区统一卡片与表单项样式 */
+.m3-config-content > .bg-content1,
+.m3-config-content [data-slot='base'].bg-content1 {
+    background-color: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+    border-radius: var(--md-sys-shape-corner-large);
+    box-shadow: none;
+    margin-bottom: 12px;
+}
+
+.dark .m3-config-content > .bg-content1,
+.dark .m3-config-content [data-slot='base'].bg-content1 {
+    background-color: var(--md-sys-color-surface-container);
+    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+}
+
 .config-item {
-    margin: 10px 0;
+    min-height: 44px;
+    padding: 8px 4px;
+    margin: 0;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 16px;
+}
+
+.config-item + .config-item {
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+}
+
+.config-item h3 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.45;
 }
