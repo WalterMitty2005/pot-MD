@@ -17,45 +17,52 @@ import {
     MdArticle,
     MdRestartAlt,
     MdPowerSettingsNew,
-    MdCheck,
 } from 'react-icons/md';
 
 import { useConfig } from '../../hooks';
+import { DEFAULT_APP_ICON_STYLE, getAppIconSrc } from '../../utils/appIcon';
 
-function MenuRow({ icon: Icon, label, active, danger, accent, onClick }) {
+function MenuRow({ icon: Icon, label, active, danger, badgeBg, onClick }) {
     return (
         <button
             type='button'
             onClick={onClick}
-            className={`w-full h-[32px] px-[10px] rounded-full flex items-center justify-between gap-[8px] text-[13.5px] font-medium transition-colors duration-150 ${
+            className={`w-full h-[32px] px-[8px] rounded-[8px] flex items-center justify-between gap-[8px] text-[13px] transition-colors duration-150 ${
                 danger
-                    ? 'text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-error-container)] hover:text-[var(--md-sys-color-on-error-container)]'
+                    ? 'text-[var(--apple-label)] hover:bg-[var(--apple-red-fill)] hover:text-white font-medium'
                     : active
-                      ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
-                      : 'text-[var(--md-sys-color-on-surface)] hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)] active:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_12%,transparent)]'
+                      ? 'bg-[var(--apple-accent-tint)] text-[var(--apple-accent-text)] font-semibold'
+                      : 'text-[var(--apple-label)] hover:bg-[var(--apple-fill-2)] active:bg-[var(--apple-fill)] font-normal'
             }`}
         >
-            <span className='flex items-center gap-[10px] min-w-0'>
-                <Icon
-                    className={`text-[17px] shrink-0 ${
-                        accent && !active
-                            ? 'text-[var(--md-sys-color-primary)]'
-                            : active
-                              ? ''
-                              : 'text-[var(--md-sys-color-on-surface-variant)]'
-                    }`}
-                />
+            <span className='flex items-center gap-[9px] min-w-0'>
+                {badgeBg ? (
+                    <span
+                        className='w-[20px] h-[20px] rounded-[5px] flex items-center justify-center shrink-0 text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)]'
+                        style={{ backgroundColor: badgeBg }}
+                    >
+                        <Icon className='text-[12.5px]' />
+                    </span>
+                ) : (
+                    <Icon
+                        className={`text-[16px] shrink-0 ${
+                            active ? 'text-[var(--apple-accent-text)]' : 'text-[var(--apple-label-2)]'
+                        }`}
+                    />
+                )}
                 <span className='truncate'>{label}</span>
             </span>
             {active !== undefined && (
                 <span
-                    className={`w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        active
-                            ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
-                            : 'border border-[var(--md-sys-color-outline)] opacity-45'
+                    className={`relative w-[32px] h-[18px] rounded-full shrink-0 transition-colors duration-200 ${
+                        active ? 'bg-[var(--apple-green)]' : 'bg-[var(--apple-switch-off)]'
                     }`}
                 >
-                    {active && <MdCheck className='text-[12px]' />}
+                    <span
+                        className={`absolute top-[2px] left-[2px] w-[14px] h-[14px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.22)] transition-transform duration-200 ${
+                            active ? 'translate-x-[14px]' : 'translate-x-0'
+                        }`}
+                    />
                 </span>
             )}
         </button>
@@ -67,6 +74,7 @@ export default function TrayMenu() {
     const { resolvedTheme } = useTheme();
     const [version, setVersion] = useState('');
     const [, setAppTheme] = useConfig('app_theme', 'system');
+    const [appIconStyle] = useConfig('app_icon_style', DEFAULT_APP_ICON_STYLE);
     const [clipboardMonitor] = useConfig('clipboard_monitor', false);
     const [popupEnabled] = useConfig('popup_enabled', false);
     const [autoCopy] = useConfig('translate_auto_copy', 'disable');
@@ -105,23 +113,31 @@ export default function TrayMenu() {
         { key: 'source_target', label: t('tray.copy_both') },
     ];
 
+    const iconSrc = getAppIconSrc(appIconStyle || DEFAULT_APP_ICON_STYLE);
+
     return (
-        <div className='w-screen h-screen rounded-[8px] bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] flex flex-col justify-between p-[10px] overflow-hidden select-none'>
+        <div
+            className='w-screen h-screen rounded-[8px] text-[var(--apple-label)] flex flex-col justify-between p-[10px] overflow-hidden select-none'
+            style={{
+                backgroundColor: 'var(--apple-glass-bg)',
+                backdropFilter: 'blur(24px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+                boxShadow: 'inset 0 1px 0 var(--apple-glass-highlight)',
+            }}
+        >
             {/* 顶部品牌栏 */}
-            <div className='flex items-center justify-between px-[8px] pt-[2px] pb-[6px]'>
+            <div className='flex items-center justify-between px-[6px] pt-[2px] pb-[6px]'>
                 <div className='flex items-center gap-[8px]'>
-                    <span className='w-[24px] h-[24px] rounded-[8px] bg-[var(--md-sys-color-primary-container)] flex items-center justify-center'>
-                        <img
-                            src='icon.svg'
-                            alt='pot-MD'
-                            className='w-[16px] h-[16px]'
-                            draggable={false}
-                        />
-                    </span>
-                    <span className='text-[14px] font-semibold tracking-[0.1px]'>pot-MD</span>
+                    <img
+                        src={iconSrc}
+                        alt='pot-MD'
+                        className='w-[22px] h-[22px] shrink-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.14)]'
+                        draggable={false}
+                    />
+                    <span className='text-[13.5px] font-semibold tracking-[-0.01em]'>pot-MD</span>
                 </div>
                 {version && (
-                    <span className='px-[7px] py-[1px] rounded-full text-[11px] font-medium bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'>
+                    <span className='px-[7px] py-[1px] rounded-[6px] text-[11px] font-medium bg-[var(--apple-fill-2)] text-[var(--apple-label-2)] tabular-nums'>
                         v{version}
                     </span>
                 )}
@@ -132,31 +148,33 @@ export default function TrayMenu() {
                 <MenuRow
                     icon={HiTranslate}
                     label={t('config.hotkey.input_translate')}
-                    accent
+                    badgeBg='#5856d6'
                     onClick={() => runAction('input_translate')}
                 />
                 <MenuRow
                     icon={HiSparkles}
                     label={t('config.hotkey.ask_ai')}
-                    accent
+                    badgeBg='#af52de'
                     onClick={() => runAction('ask_ai')}
                 />
                 <MenuRow
                     icon={MdDocumentScanner}
                     label={t('config.hotkey.ocr_recognize')}
+                    badgeBg='#30b0c7'
                     onClick={() => runAction('ocr_recognize')}
                 />
                 <MenuRow
                     icon={MdScreenshotMonitor}
                     label={t('config.hotkey.ocr_translate')}
+                    badgeBg='#007aff'
                     onClick={() => runAction('ocr_translate')}
                 />
             </div>
 
-            <div className='h-[1px] mx-[8px] my-[4px] bg-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_50%,transparent)]' />
+            <div className='h-[0.5px] mx-[6px] my-[4px] bg-[var(--apple-separator)]' />
 
             {/* 开关与自动复制 */}
-            <div className='flex flex-col gap-[3px]'>
+            <div className='flex flex-col gap-[2px]'>
                 <MenuRow
                     icon={MdDarkMode}
                     label={t('tray.dark_mode')}
@@ -176,12 +194,12 @@ export default function TrayMenu() {
                     onClick={() => runAction('toggle_popup', null, false)}
                 />
 
-                {/* 自动复制 M3 分段胶囊 */}
-                <div className='px-[6px] pt-[3px] pb-[2px]'>
-                    <div className='text-[11.5px] font-medium text-[var(--md-sys-color-on-surface-variant)] px-[4px] mb-[4px]'>
+                {/* 自动复制 Apple Segmented Control */}
+                <div className='px-[4px] pt-[4px] pb-[2px]'>
+                    <div className='text-[11px] font-medium text-[var(--apple-label-2)] px-[4px] mb-[4px]'>
                         {t('config.translate.auto_copy')}
                     </div>
-                    <div className='grid grid-cols-4 gap-[3px] p-[3px] rounded-full bg-[var(--md-sys-color-surface-container-low)] dark:bg-[var(--md-sys-color-surface-container)]'>
+                    <div className='grid grid-cols-4 gap-[2px] p-[2px] rounded-[9px] bg-[var(--apple-segment-track)]'>
                         {autoCopyOptions.map((opt) => {
                             const selected = (autoCopy || 'disable') === opt.key;
                             return (
@@ -189,10 +207,10 @@ export default function TrayMenu() {
                                     key={opt.key}
                                     type='button'
                                     onClick={() => runAction('set_auto_copy', opt.key, false)}
-                                    className={`h-[24px] rounded-full text-[11.5px] font-medium truncate px-[4px] transition-colors ${
+                                    className={`h-[24px] rounded-[7px] text-[11.5px] truncate px-[4px] transition-all ${
                                         selected
-                                            ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-semibold'
-                                            : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                                            ? 'bg-[var(--apple-segment-selected)] text-[var(--apple-label)] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.14)]'
+                                            : 'text-[var(--apple-label-2)] hover:text-[var(--apple-label)] font-medium'
                                     }`}
                                 >
                                     {opt.label}
@@ -203,7 +221,7 @@ export default function TrayMenu() {
                 </div>
             </div>
 
-            <div className='h-[1px] mx-[8px] my-[4px] bg-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_50%,transparent)]' />
+            <div className='h-[0.5px] mx-[6px] my-[4px] bg-[var(--apple-separator)]' />
 
             {/* 设置与工具 */}
             <div className='flex flex-col gap-[2px]'>
@@ -224,24 +242,24 @@ export default function TrayMenu() {
                 />
             </div>
 
-            <div className='h-[1px] mx-[8px] my-[4px] bg-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_50%,transparent)]' />
+            <div className='h-[0.5px] mx-[6px] my-[4px] bg-[var(--apple-separator)]' />
 
             {/* 底部重启 / 退出 */}
             <div className='grid grid-cols-2 gap-[6px]'>
                 <button
                     type='button'
                     onClick={() => runAction('restart')}
-                    className='h-[32px] px-[10px] rounded-full flex items-center justify-center gap-[5px] text-[12.5px] font-medium bg-[var(--md-sys-color-surface-container-low)] dark:bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,var(--md-sys-color-surface-container-low))] transition-colors'
+                    className='h-[30px] px-[10px] rounded-[8px] flex items-center justify-center gap-[5px] text-[12.5px] font-medium bg-[var(--apple-fill-2)] text-[var(--apple-label)] hover:bg-[var(--apple-fill)] transition-colors'
                 >
-                    <MdRestartAlt className='text-[16px]' />
+                    <MdRestartAlt className='text-[15px]' />
                     <span className='truncate'>{t('tray.restart')}</span>
                 </button>
                 <button
                     type='button'
                     onClick={() => runAction('quit')}
-                    className='h-[32px] px-[10px] rounded-full flex items-center justify-center gap-[5px] text-[12.5px] font-medium bg-[var(--md-sys-color-error-container)]/75 text-[var(--md-sys-color-on-error-container)] hover:bg-[var(--md-sys-color-error-container)] transition-colors'
+                    className='h-[30px] px-[10px] rounded-[8px] flex items-center justify-center gap-[5px] text-[12.5px] font-medium bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] hover:bg-[var(--apple-red-fill)] hover:text-white transition-colors'
                 >
-                    <MdPowerSettingsNew className='text-[15px]' />
+                    <MdPowerSettingsNew className='text-[14px]' />
                     <span className='truncate'>{t('tray.quit')}</span>
                 </button>
             </div>

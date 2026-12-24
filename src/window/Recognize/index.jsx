@@ -134,8 +134,11 @@ export default function Recognize() {
                             className='flex items-center gap-[8px] pointer-events-none'
                             data-tauri-drag-region='true'
                         >
-                            <span className='m3-brand-badge'>
-                                <MdDocumentScanner className='text-[16px]' />
+                            <span
+                                className='w-[24px] h-[24px] rounded-[6px] flex items-center justify-center shrink-0 text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]'
+                                style={{ backgroundColor: '#30b0c7' }}
+                            >
+                                <MdDocumentScanner className='text-[14px]' />
                             </span>
                             <span className='m3-top-title'>{t('config.recognize.title')}</span>
                         </div>
@@ -200,7 +203,7 @@ export default function Recognize() {
                     </div>
                 </div>
 
-                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[12px] px-[12px] pt-[4px]'>
+                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[12px] px-[12px] pt-[10px]'>
                     <ImageArea />
                     <TextArea serviceInstanceConfigMap={serviceInstanceConfigMap} />
                 </div>

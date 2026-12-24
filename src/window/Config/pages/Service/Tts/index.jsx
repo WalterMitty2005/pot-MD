@@ -63,8 +63,8 @@ export default function Tts(props) {
             <Toaster />
             <Card
                 className={`${
-                    osType === 'Linux' ? 'h-[calc(100vh-140px)]' : 'h-[calc(100vh-120px)]'
-                } overflow-y-auto p-5 flex justify-between`}
+                    osType === 'Linux' ? 'h-[calc(100vh-176px)]' : 'h-[calc(100vh-164px)]'
+                } !mb-0 overflow-hidden p-4 flex flex-col justify-between gap-[12px]`}
             >
                 <DragDropContext onDragEnd={onDragEnd}>
                     <Droppable
@@ -73,7 +73,7 @@ export default function Tts(props) {
                     >
                         {(provided) => (
                             <div
-                                className='overflow-y-auto h-full'
+                                className='overflow-y-auto flex-1 min-h-0 pr-[4px]'
                                 ref={provided.innerRef}
                                 {...provided.droppableProps}
                             >

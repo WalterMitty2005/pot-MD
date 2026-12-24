@@ -1,19 +1,23 @@
 /**
- * Google Material Design 3 (Material You) 动态主题色引擎
- * - 内置 6 套官方调校的 M3 Light / Dark 双模式预设色板
- * - 支持任意自定义 Hex 种子色实时派生完整 M3 色彩角色并同步 NextUI 主色
+ * Apple HIG 动态主题强调色引擎
+ * - 严格遵循 Apple HIG：内容画布保持纯净中性色（#f2f2f7 / #000000 与 #ffffff / #1c1c1e），
+ *   强调色仅克制地应用于主操作按钮、选中态、焦点框与状态指示。
+ * - 内置 6 套 Apple 系统强调色预设，并支持任意自定义 Hex 颜色实时派生高对比度色板。
  */
 
 export const M3_THEME_PRESETS = [
-    { id: 'google-blue', nameKey: 'blue', hex: '#0b57d0' },
-    { id: 'm3-purple', nameKey: 'purple', hex: '#6750a4' },
-    { id: 'emerald', nameKey: 'green', hex: '#146c2e' },
-    { id: 'teal', nameKey: 'teal', hex: '#006874' },
-    { id: 'terracotta', nameKey: 'orange', hex: '#9a4522' },
-    { id: 'rose', nameKey: 'pink', hex: '#b3265d' },
+    { id: 'apple-blue', nameKey: 'blue', hex: '#007aff' },
+    { id: 'apple-indigo', nameKey: 'indigo', hex: '#5856d6' },
+    { id: 'apple-purple', nameKey: 'purple', hex: '#af52de' },
+    { id: 'apple-pink', nameKey: 'pink', hex: '#ff2d55' },
+    { id: 'apple-orange', nameKey: 'orange', hex: '#ff9500' },
+    { id: 'apple-green', nameKey: 'green', hex: '#34c759' },
 ];
 
-export const DEFAULT_M3_SEED = '#0b57d0';
+export const DEFAULT_M3_SEED = '#007aff';
+
+// 兼容旧版默认 Google Blue，首次升级时无缝映射到 Apple Blue
+const LEGACY_DEFAULTS = new Set(['#0b57d0', '#007aff']);
 
 function hexToRgb(hex) {
     const clean = String(hex || DEFAULT_M3_SEED)
@@ -27,7 +31,7 @@ function hexToRgb(hex) {
                   .join('')
             : clean;
     if (!/^[0-9a-fA-F]{6}$/.test(full)) {
-        return { r: 11, g: 87, b: 208 };
+        return { r: 0, g: 122, b: 255 };
     }
     return {
         r: parseInt(full.slice(0, 2), 16),
@@ -98,100 +102,77 @@ function hexToNextuiHsl(hex) {
 }
 
 /**
- * 基于种子色派生完整的 M3 Light / Dark 系统色彩角色
+ * 基于强调色种子生成 Apple HIG 浅/深双模式强调色令牌（保证文字对比度 ≥ 4.5:1）
  */
 export function generateM3Palette(seedHex, isDark) {
     const { r, g, b } = hexToRgb(seedHex);
     const { h, s } = rgbToHsl(r, g, b);
-
-    // 保留高识别度的主色饱和度，同时控制辅助色与表面微调色度避免刺眼
-    const pSat = Math.max(42, Math.min(86, s || 68));
-    const sSat = Math.max(24, Math.min(48, pSat * 0.55));
-    const tHue = (h + 60) % 360;
-    const tSat = Math.max(36, Math.min(68, pSat * 0.72));
-    const nSat = Math.min(14, pSat * 0.16);
-    const nvSat = Math.min(18, pSat * 0.22);
+    const sat = Math.max(58, Math.min(96, s || 88));
 
     if (!isDark) {
+        const accent = hslToHex(h, sat, 48);
+        const accentFill = hslToHex(h, Math.min(96, sat), 43);
+        const accentText = hslToHex(h, Math.min(96, sat), 39);
+        const tintBg = `rgba(${r}, ${g}, ${b}, 0.12)`;
+        const ringBg = `rgba(${r}, ${g}, ${b}, 0.28)`;
+
         return {
-            '--md-sys-color-primary': hslToHex(h, pSat, 42),
+            '--apple-accent': accent,
+            '--apple-accent-fill': accentFill,
+            '--apple-accent-text': accentText,
+            '--apple-accent-tint': tintBg,
+            '--apple-accent-ring': ringBg,
+
+            // 同步映射兼容语义变量（保持内容画布纯净中性，不染脏背景）
+            '--md-sys-color-primary': accentFill,
             '--md-sys-color-on-primary': '#ffffff',
-            '--md-sys-color-primary-container': hslToHex(h, Math.min(92, pSat + 8), 90),
-            '--md-sys-color-on-primary-container': hslToHex(h, Math.min(90, pSat), 15),
-
-            '--md-sys-color-secondary': hslToHex(h, sSat, 40),
+            '--md-sys-color-primary-container': tintBg,
+            '--md-sys-color-on-primary-container': accentText,
+            '--md-sys-color-secondary': accentText,
             '--md-sys-color-on-secondary': '#ffffff',
-            '--md-sys-color-secondary-container': hslToHex(h, Math.min(72, sSat + 18), 89),
-            '--md-sys-color-on-secondary-container': hslToHex(h, Math.min(75, sSat + 12), 15),
-
-            '--md-sys-color-tertiary': hslToHex(tHue, tSat, 38),
-            '--md-sys-color-on-tertiary': '#ffffff',
-            '--md-sys-color-tertiary-container': hslToHex(tHue, Math.min(76, tSat + 12), 90),
-            '--md-sys-color-on-tertiary-container': hslToHex(tHue, Math.min(80, tSat + 10), 14),
-
-            '--md-sys-color-surface': hslToHex(h, nSat, 98),
-            '--md-sys-color-surface-dim': hslToHex(h, nSat, 88),
-            '--md-sys-color-surface-bright': hslToHex(h, nSat, 98),
-            '--md-sys-color-surface-container-lowest': '#ffffff',
-            '--md-sys-color-surface-container-low': hslToHex(h, nSat + 2, 96),
-            '--md-sys-color-surface-container': hslToHex(h, nSat + 4, 94),
-            '--md-sys-color-surface-container-high': hslToHex(h, nSat + 6, 92),
-            '--md-sys-color-surface-container-highest': hslToHex(h, nSat + 8, 90),
-
-            '--md-sys-color-on-surface': '#1f1f1f',
-            '--md-sys-color-on-surface-variant': hslToHex(h, Math.min(12, nvSat * 0.6), 30),
-            '--md-sys-color-outline': hslToHex(h, Math.min(12, nvSat * 0.6), 48),
-            '--md-sys-color-outline-variant': hslToHex(h, Math.min(16, nvSat * 0.8), 79),
+            '--md-sys-color-secondary-container': tintBg,
+            '--md-sys-color-on-secondary-container': accentText,
         };
     }
 
+    const accent = hslToHex(h, Math.min(96, sat + 4), 56);
+    const accentFill = hslToHex(h, Math.min(94, sat), 48);
+    const accentText = hslToHex(h, Math.min(96, sat + 6), 66);
+    const tintBg = `rgba(${r}, ${g}, ${b}, 0.22)`;
+    const ringBg = `rgba(${r}, ${g}, ${b}, 0.38)`;
+
     return {
-        '--md-sys-color-primary': hslToHex(h, Math.min(92, pSat + 6), 79),
-        '--md-sys-color-on-primary': hslToHex(h, Math.min(88, pSat), 18),
-        '--md-sys-color-primary-container': hslToHex(h, Math.min(82, pSat), 30),
-        '--md-sys-color-on-primary-container': hslToHex(h, Math.min(92, pSat + 8), 90),
+        '--apple-accent': accent,
+        '--apple-accent-fill': accentFill,
+        '--apple-accent-text': accentText,
+        '--apple-accent-tint': tintBg,
+        '--apple-accent-ring': ringBg,
 
-        '--md-sys-color-secondary': hslToHex(h, Math.min(68, sSat + 14), 78),
-        '--md-sys-color-on-secondary': hslToHex(h, Math.min(72, sSat + 12), 18),
-        '--md-sys-color-secondary-container': hslToHex(h, Math.min(64, sSat + 10), 28),
-        '--md-sys-color-on-secondary-container': hslToHex(h, Math.min(76, sSat + 16), 90),
-
-        '--md-sys-color-tertiary': hslToHex(tHue, Math.min(74, tSat + 8), 76),
-        '--md-sys-color-on-tertiary': hslToHex(tHue, Math.min(75, tSat), 16),
-        '--md-sys-color-tertiary-container': hslToHex(tHue, Math.min(66, tSat), 26),
-        '--md-sys-color-on-tertiary-container': hslToHex(tHue, Math.min(78, tSat + 10), 90),
-
-        '--md-sys-color-surface': hslToHex(h, Math.min(8, nSat * 0.6), 8),
-        '--md-sys-color-surface-dim': hslToHex(h, Math.min(8, nSat * 0.6), 8),
-        '--md-sys-color-surface-bright': hslToHex(h, Math.min(10, nSat * 0.8), 22),
-        '--md-sys-color-surface-container-lowest': hslToHex(h, Math.min(8, nSat * 0.5), 6),
-        '--md-sys-color-surface-container-low': hslToHex(h, Math.min(10, nSat * 0.7), 11),
-        '--md-sys-color-surface-container': hslToHex(h, Math.min(12, nSat * 0.8), 13),
-        '--md-sys-color-surface-container-high': hslToHex(h, Math.min(14, nSat * 0.9), 17),
-        '--md-sys-color-surface-container-highest': hslToHex(h, Math.min(16, nSat), 21),
-
-        '--md-sys-color-on-surface': '#e3e3e3',
-        '--md-sys-color-on-surface-variant': hslToHex(h, Math.min(12, nvSat * 0.7), 78),
-        '--md-sys-color-outline': hslToHex(h, Math.min(12, nvSat * 0.7), 56),
-        '--md-sys-color-outline-variant': hslToHex(h, Math.min(14, nvSat * 0.8), 28),
+        '--md-sys-color-primary': accentFill,
+        '--md-sys-color-on-primary': '#ffffff',
+        '--md-sys-color-primary-container': tintBg,
+        '--md-sys-color-on-primary-container': accentText,
+        '--md-sys-color-secondary': accentText,
+        '--md-sys-color-on-secondary': '#ffffff',
+        '--md-sys-color-secondary-container': tintBg,
+        '--md-sys-color-on-secondary-container': accentText,
     };
 }
 
 /**
- * 将 M3 主题色与 NextUI 主色通道一并应用到根文档
+ * 将 Apple HIG 强调色与 NextUI 主色通道一并应用到根文档
  */
 export function applyM3ThemeColor(seedHex, isDark) {
     const root = document.documentElement;
     const normalized = String(seedHex || DEFAULT_M3_SEED).trim().toLowerCase();
 
-    // 默认谷歌蓝且未自定义时，保留 CSS 中手工精调的基准值并同步 NextUI 变量
-    if (normalized === DEFAULT_M3_SEED) {
+    if (LEGACY_DEFAULTS.has(normalized)) {
         const keys = Object.keys(generateM3Palette(DEFAULT_M3_SEED, isDark));
         for (const k of keys) {
             root.style.removeProperty(k);
         }
-        root.style.setProperty('--nextui-primary', hexToNextuiHsl(isDark ? '#a8c7fa' : '#0b57d0'));
-        root.style.setProperty('--nextui-primary-foreground', hexToNextuiHsl(isDark ? '#062e6f' : '#ffffff'));
+        root.style.setProperty('--nextui-primary', hexToNextuiHsl(isDark ? '#0a84ff' : '#007aff'));
+        root.style.setProperty('--nextui-primary-foreground', hexToNextuiHsl('#ffffff'));
         return;
     }
 
@@ -199,7 +180,6 @@ export function applyM3ThemeColor(seedHex, isDark) {
     for (const [token, value] of Object.entries(palette)) {
         root.style.setProperty(token, value);
     }
-    // 同步 NextUI 主色变量（Switch、Spinner、Dropdown 选中态等自动跟随）
-    root.style.setProperty('--nextui-primary', hexToNextuiHsl(palette['--md-sys-color-primary']));
-    root.style.setProperty('--nextui-primary-foreground', hexToNextuiHsl(palette['--md-sys-color-on-primary']));
+    root.style.setProperty('--nextui-primary', hexToNextuiHsl(palette['--apple-accent-fill']));
+    root.style.setProperty('--nextui-primary-foreground', hexToNextuiHsl('#ffffff'));
 }

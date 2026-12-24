@@ -261,9 +261,12 @@ export default function Translate() {
                             className='flex items-center gap-[8px] pointer-events-none'
                             data-tauri-drag-region='true'
                         >
-                            <span className='m3-brand-badge'>
-                                <HiTranslate className='text-[16px]' />
-                            </span>
+                        <span
+                            className='w-[24px] h-[24px] rounded-[6px] flex items-center justify-center shrink-0 text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]'
+                            style={{ backgroundColor: '#5856d6' }}
+                        >
+                            <HiTranslate className='text-[14px]' />
+                        </span>
                             <span className='m3-top-title'>{t('translate.title')}</span>
                         </div>
                     )}
@@ -327,7 +330,7 @@ export default function Translate() {
                     </div>
                 </div>
 
-                <div className='flex-1 min-h-0 px-[12px] pb-[12px] pt-[4px] overflow-y-auto'>
+                <div className='flex-1 min-h-0 px-[12px] pb-[12px] pt-[10px] overflow-y-auto'>
                     <div className='flex flex-col gap-[10px]'>
                         {serviceInstanceConfigMap !== null && (
                             <SourceArea

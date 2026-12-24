@@ -44,6 +44,8 @@
             "he": "希伯来语"
         },
         "config": {
+            "search_placeholder": "搜索设置",
+            "sidebar_group_data": "服务与数据",
             "general": {
                 "label": "常规设置",
                 "title": "常规设置",
@@ -52,15 +54,23 @@
                 "server_port": "监听端口",
                 "server_port_change": "监听端口已更改，重启应用生效",
                 "app_language": "显示语言",
-                "app_theme": "应用主题",
-                "app_theme_color": "主题色",
+                "app_theme": "外观模式",
+                "app_theme_color": "主题强调色",
+                "app_icon_style": "应用图标",
+                "icon_style": {
+                    "ceramic": "浅色瓷感",
+                    "liquid_glass": "液态玻璃",
+                    "layered": "通透分层",
+                    "original": "经典原版"
+                },
                 "theme_color": {
-                    "blue": "谷歌蓝",
-                    "purple": "经典紫",
-                    "green": "翡翠绿",
-                    "teal": "青瓷青",
-                    "orange": "暖陶橙",
-                    "pink": "玫瑰粉",
+                    "blue": "系统蓝",
+                    "indigo": "靛蓝",
+                    "purple": "紫色",
+                    "green": "翠绿",
+                    "teal": "青色",
+                    "orange": "暖橙",
+                    "pink": "玫瑰红",
                     "custom": "自定义主题色"
                 },
                 "app_font": "字体",
@@ -178,6 +188,8 @@
                 "collection": "生词本",
                 "least": "请至少保留一个",
                 "auto_translate_tooltip": "自动调用翻译：开启后自动翻译，关闭后需在翻译窗口手动点击",
+                "auto_translate_on": "自动",
+                "auto_translate_off": "手动",
                 "display_tooltip": "显示服务：控制是否显示在翻译界面",
                 "add_builtin_service": "添加内置服务",
                 "add_external_service": "添加外部插件",

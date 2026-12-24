@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="102 102 820 820">
+  <defs>
+    <linearGradient id="lg_bg" x1="120" y1="880" x2="900" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#073d4c"/>
+      <stop offset="0.52" stop-color="#0e4d5c"/>
+      <stop offset="1" stop-color="#5d4816"/>
+    </linearGradient>
+    <radialGradient id="lg_orb1" cx="24%" cy="76%" r="54%">
+      <stop offset="0" stop-color="#23c9dc" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#23c9dc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lg_orb2" cx="78%" cy="22%" r="52%">
+      <stop offset="0" stop-color="#ffc131" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#ffc131" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lg_glass_a" x1="300" y1="440" x2="480" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8bf4ff" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#23c9dc" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="lg_glass_wen" x1="500" y1="200" x2="780" y2="830" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff099"/>
+      <stop offset="0.45" stop-color="#ffca3a"/>
+      <stop offset="1" stop-color="#f39c12"/>
+    </linearGradient>
+    <linearGradient id="lg_arc" x1="180" y1="380" x2="360" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7ef2ff" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#ffe57f" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="lg_rim" x1="160" y1="102" x2="860" y2="922" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.58"/>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="0.75" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ffd966" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="lg_sheen" x1="512" y1="102" x2="512" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lg_sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#021920" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="102" y="102" width="820" height="820" rx="188" ry="188" fill="url(#lg_bg)"/>
+  <rect x="102" y="102" width="820" height="820" rx="188" ry="188" fill="url(#lg_orb1)"/>
+  <rect x="102" y="102" width="820" height="820" rx="188" ry="188" fill="url(#lg_orb2)"/>
+  <rect x="102" y="102" width="820" height="410" rx="188" ry="188" fill="url(#lg_sheen)"/>
+  <rect x="109" y="109" width="806" height="806" rx="181" ry="181" fill="none" stroke="url(#lg_rim)" stroke-width="12"/>
+  <g transform="translate(512 512) scale(0.86) translate(-512 -512)">
+    <path fill="url(#lg_arc)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" filter="url(#lg_sh)" d="m194.5,369.99c0-10.43,1.1-65.73,45.81-110.41,44.78-44.75,101.29-45.74,111.69-45.73v61.23c-60.09.5-92.09,44.92-92.53,99.9h-64.98v-4.98s.01,0,.01,0Z"/>
+    <path fill="url(#lg_glass_a)" stroke="#ffffff" stroke-opacity="0.38" stroke-width="4" filter="url(#lg_sh)" d="m455.51,810.97l-11.44-113.96h-74.36l-39.6,113.96h-47.08l132.44-355.52h46.64l39.6,355.52h-46.2Zm-52.36-211.2l-19.36,55.44h55.88l-5.28-51.04c-.88-7.62-1.76-16.5-2.64-26.62s-1.69-20.24-2.42-30.36c-.74-10.12-.96-18.99-.66-26.62-2.06,7.63-4.62,16.43-7.7,26.4-3.08,9.98-6.24,19.66-9.46,29.04-3.23,9.39-6.02,17.31-8.36,23.76h0Z"/>
+    <path fill="url(#lg_glass_wen)" stroke="#fff8d6" stroke-opacity="0.42" stroke-width="4" filter="url(#lg_sh)" d="m763.24,348.01h59.26l6.17-56.17h-167.9l8.02-78.39h-56.79l-8.02,78.39h-167.9l-6.17,56.17h56.17v.04h59.26v-.04h155.56c-21.41,72.43-50.42,136.42-87.04,191.97-11.19-20.74-21.32-42.37-30.41-64.89-9.62-23.85-18.02-48.73-25.28-74.59h-59.9c6.53,24.9,14.06,49.39,22.69,73.43,14.6,40.74,33.02,80.25,55.25,118.52-52.68,64.62-119.75,119.56-201.23,164.81l30.25,53.7c81.48-45.27,149.58-100.81,204.32-166.67,20.16,29.22,43.1,57.52,68.83,84.88,25.72,27.37,54.42,54.01,86.11,79.94l35.8-49.38c-31.28-26.33-59.68-53.09-85.19-80.25-25.52-27.16-48.15-55.35-67.9-84.57,24.27-34.98,45.88-72.94,64.81-113.89,18.93-40.94,36-85.28,51.23-133.02h0Z"/>
+  </g>
+</svg>

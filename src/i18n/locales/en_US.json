@@ -44,6 +44,8 @@
             "he": "Hebrew"
         },
         "config": {
+            "search_placeholder": "Search Settings",
+            "sidebar_group_data": "Services & Data",
             "general": {
                 "label": "General",
                 "title": "General Settings",
@@ -52,15 +54,23 @@
                 "server_port": "Listening Port",
                 "server_port_change": "The listening port has been changed, Please restart the application for the changes to take effect",
                 "app_language": "Display Language",
-                "app_theme": "Theme",
-                "app_theme_color": "Theme Color",
+                "app_theme": "Appearance",
+                "app_theme_color": "Accent Color",
+                "app_icon_style": "App Icon",
+                "icon_style": {
+                    "ceramic": "Ceramic",
+                    "liquid_glass": "Liquid Glass",
+                    "layered": "Layered",
+                    "original": "Original"
+                },
                 "theme_color": {
-                    "blue": "Google Blue",
-                    "purple": "M3 Purple",
-                    "green": "Emerald",
+                    "blue": "Blue",
+                    "indigo": "Indigo",
+                    "purple": "Purple",
+                    "green": "Green",
                     "teal": "Teal",
-                    "orange": "Terracotta",
-                    "pink": "Rose",
+                    "orange": "Orange",
+                    "pink": "Pink",
                     "custom": "Custom color"
                 },
                 "app_font": "Font",
@@ -178,6 +188,8 @@
                 "collection": "Collection",
                 "least": "Please keep at least one",
                 "auto_translate_tooltip": "Auto Translate: translate automatically when on, translate manually in translate window when off",
+                "auto_translate_on": "Auto",
+                "auto_translate_off": "Manual",
                 "display_tooltip": "Show Service: control whether to display in translate window",
                 "add_builtin_service": "Add Builtin Service",
                 "add_external_service": "Add Extension",

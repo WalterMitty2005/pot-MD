@@ -120,13 +120,15 @@ export default function Popup() {
         // opaque; at lower base values a translucent frosted-glass panel
         // shows through.
         <div
-            className='w-screen h-screen flex items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_75%,transparent)] shadow-[var(--md-sys-elevation-level2)] backdrop-blur-xl overflow-hidden select-none transition-opacity duration-150'
+            className='w-screen h-screen flex items-center justify-center rounded-full border shadow-[var(--md-sys-elevation-level2)] overflow-hidden select-none transition-opacity duration-150'
             style={{
                 opacity: popupOpacity,
                 backgroundColor:
-                    baseOpacity >= 0.99
-                        ? 'var(--md-sys-color-surface-container-high)'
-                        : 'color-mix(in srgb, var(--md-sys-color-surface-container-high) 85%, transparent)',
+                    baseOpacity >= 0.99 ? 'var(--apple-bg-cell)' : 'var(--apple-glass-bg)',
+                borderColor: 'var(--apple-control-border)',
+                backdropFilter: 'blur(24px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+                boxShadow: 'inset 0 1px 0 var(--apple-glass-highlight), var(--md-sys-elevation-level2)',
             }}
         >
             <div className='flex items-center gap-[4px] px-[6px]'>

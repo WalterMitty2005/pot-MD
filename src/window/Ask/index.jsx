@@ -585,10 +585,11 @@ export default function Ask() {
                 {osType !== 'Darwin' && (
                     <div className='flex items-center gap-[8px] min-w-0'>
                         <span
-                            className='m3-brand-badge'
+                            className='w-[24px] h-[24px] rounded-[6px] flex items-center justify-center shrink-0 text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]'
+                            style={{ backgroundColor: '#af52de' }}
                             data-tauri-drag-region='true'
                         >
-                            <HiSparkles className='text-[16px]' />
+                            <HiSparkles className='text-[14px]' />
                         </span>
                         <Dropdown
                             placement='bottom-start'

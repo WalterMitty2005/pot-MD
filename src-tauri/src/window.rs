@@ -103,6 +103,7 @@ fn build_window(label: &str, title: &str) -> (Window, bool) {
                 builder = builder.transparent(true).decorations(false);
             }
             let window = builder.build().unwrap();
+            crate::app_icon::apply_icon_to_window(&window);
 
             if label != "screenshot" {
                 #[cfg(not(target_os = "linux"))]

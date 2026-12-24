@@ -182,8 +182,11 @@ export default function Updater() {
                         className='flex items-center gap-[8px] pointer-events-none'
                         data-tauri-drag-region='true'
                     >
-                        <span className='m3-brand-badge'>
-                            <MdSystemUpdateAlt className='text-[16px]' />
+                        <span
+                            className='w-[24px] h-[24px] rounded-[6px] flex items-center justify-center shrink-0 text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]'
+                            style={{ backgroundColor: '#007aff' }}
+                        >
+                            <MdSystemUpdateAlt className='text-[14px]' />
                         </span>
                         <span className='m3-top-title'>{t('updater.title')}</span>
                     </div>
@@ -208,7 +211,7 @@ export default function Updater() {
                 )}
             </div>
 
-            <div className='flex-1 min-h-0 flex flex-col gap-[12px] px-[20px] pb-[16px] pt-[4px]'>
+            <div className='flex-1 min-h-0 flex flex-col gap-[12px] px-[20px] pb-[16px] pt-[12px]'>
                 {/* 版本状态胶囊 */}
                 <div className='flex items-center justify-center gap-[10px] flex-wrap'>
                     <span className='px-[12px] py-[4px] rounded-full text-[0.85rem] font-medium bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]'>

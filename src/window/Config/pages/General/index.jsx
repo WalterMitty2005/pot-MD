@@ -21,6 +21,7 @@ import { MdCheck, MdPalette } from 'react-icons/md';
 import { useConfig } from '../../../../hooks/useConfig';
 import { LanguageFlag } from '../../../../utils/language';
 import { applyM3ThemeColor, DEFAULT_M3_SEED, M3_THEME_PRESETS } from '../../../../utils/m3Theme';
+import { APP_ICON_VARIANTS, applyNativeAppIcon, DEFAULT_APP_ICON_STYLE } from '../../../../utils/appIcon';
 import { useToastStyle } from '../../../../hooks';
 import { osType } from '../../../../utils/env';
 
@@ -34,6 +35,7 @@ export default function General() {
     const [appLanguage, setAppLanguage] = useConfig('app_language', 'en');
     const [appTheme, setAppTheme] = useConfig('app_theme', 'system');
     const [appThemeColor, setAppThemeColor] = useConfig('app_theme_color', DEFAULT_M3_SEED);
+    const [appIconStyle, setAppIconStyle] = useConfig('app_icon_style', DEFAULT_APP_ICON_STYLE);
     const [appFont, setAppFont] = useConfig('app_font', 'default');
     const [appFallbackFont, setAppFallbackFont] = useConfig('app_fallback_font', 'default');
     const [appFontSize, setAppFontSize] = useConfig('app_font_size', 16);
@@ -59,11 +61,30 @@ export default function General() {
 
     const activeThemeColor = (appThemeColor || DEFAULT_M3_SEED).toLowerCase();
     const isCustomColor = !M3_THEME_PRESETS.some((p) => p.hex.toLowerCase() === activeThemeColor);
+    const activeIconStyle = appIconStyle || DEFAULT_APP_ICON_STYLE;
 
     const handleSelectThemeColor = (hex) => {
         const nextHex = String(hex || DEFAULT_M3_SEED).toLowerCase();
         setAppThemeColor(nextHex);
         applyM3ThemeColor(nextHex, resolvedTheme === 'dark');
+    };
+
+    const handleSelectIconStyle = (styleId) => {
+        setAppIconStyle(styleId);
+        void applyNativeAppIcon(styleId);
+    };
+
+    const handleSelectTheme = (key) => {
+        setAppTheme(key);
+        if (key !== 'system') {
+            setTheme(key);
+        } else {
+            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                setTheme('dark');
+            } else {
+                setTheme('light');
+            }
+        }
     };
 
     const languageName = {
@@ -311,39 +332,66 @@ export default function General() {
                     <div className='config-item'>
                         <h3 className='my-auto'>{t('config.general.app_theme')}</h3>
                         {appTheme !== null && (
-                            <Dropdown>
-                                <DropdownTrigger>
-                                    <Button variant='bordered'>{t(`config.general.theme.${appTheme}`)}</Button>
-                                </DropdownTrigger>
-                                <DropdownMenu
-                                    aria-label='app theme'
-                                    onAction={(key) => {
-                                        setAppTheme(key);
-                                        if (key !== 'system') {
-                                            setTheme(key);
-                                        } else {
-                                            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                                                setTheme('dark');
-                                            } else {
-                                                setTheme('light');
-                                            }
-                                            window
-                                                .matchMedia('(prefers-color-scheme: dark)')
-                                                .addEventListener('change', (e) => {
-                                                    if (e.matches) {
-                                                        setTheme('dark');
-                                                    } else {
-                                                        setTheme('light');
-                                                    }
-                                                });
-                                        }
-                                    }}
-                                >
-                                    <DropdownItem key='system'>{t('config.general.theme.system')}</DropdownItem>
-                                    <DropdownItem key='light'>{t('config.general.theme.light')}</DropdownItem>
-                                    <DropdownItem key='dark'>{t('config.general.theme.dark')}</DropdownItem>
-                                </DropdownMenu>
-                            </Dropdown>
+                            <div
+                                className='apple-segmented'
+                                role='radiogroup'
+                                aria-label={t('config.general.app_theme')}
+                            >
+                                {['system', 'light', 'dark'].map((mode) => (
+                                    <button
+                                        key={mode}
+                                        type='button'
+                                        onClick={() => handleSelectTheme(mode)}
+                                        className={`apple-segment-btn ${
+                                            appTheme === mode ? 'apple-segment-btn-active' : ''
+                                        }`}
+                                    >
+                                        {t(`config.general.theme.${mode}`)}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <div className='config-item !items-start flex-col gap-[10px] py-[12px]'>
+                        <h3 className='my-auto'>{t('config.general.app_icon_style')}</h3>
+                        {appIconStyle !== null && (
+                            <div
+                                className='grid grid-cols-4 gap-[10px] w-full'
+                                role='radiogroup'
+                                aria-label={t('config.general.app_icon_style')}
+                            >
+                                {APP_ICON_VARIANTS.map((variant) => {
+                                    const selected = activeIconStyle === variant.id;
+                                    return (
+                                        <button
+                                            key={variant.id}
+                                            type='button'
+                                            onClick={() => handleSelectIconStyle(variant.id)}
+                                            className={`flex flex-col items-center gap-[6px] p-[10px] rounded-[12px] border transition-all duration-150 cursor-pointer ${
+                                                selected
+                                                    ? 'border-[var(--apple-accent)] bg-[var(--apple-accent-tint)] shadow-[0_0_0_1px_var(--apple-accent)]'
+                                                    : 'border-[var(--apple-control-border)] bg-[var(--apple-fill-2)]/50 hover:bg-[var(--apple-fill-2)]'
+                                            }`}
+                                        >
+                                            <img
+                                                src={variant.src}
+                                                alt={t(`config.general.icon_style.${variant.nameKey}`)}
+                                                className='w-[38px] h-[38px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.16)]'
+                                                draggable={false}
+                                            />
+                                            <span
+                                                className={`text-[0.76rem] truncate max-w-full ${
+                                                    selected
+                                                        ? 'font-semibold text-[var(--apple-accent-text)]'
+                                                        : 'font-medium text-[var(--apple-label-2)]'
+                                                }`}
+                                            >
+                                                {t(`config.general.icon_style.${variant.nameKey}`)}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         )}
                     </div>
                     <div className='config-item'>

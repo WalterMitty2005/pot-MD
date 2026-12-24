@@ -15,6 +15,7 @@ import Ask from './window/Ask';
 import TrayMenu from './window/TrayMenu';
 import { store } from './utils/store';
 import { applyM3ThemeColor, DEFAULT_M3_SEED } from './utils/m3Theme';
+import { applyNativeAppIcon, DEFAULT_APP_ICON_STYLE } from './utils/appIcon';
 import Config from './window/Config';
 import { useConfig } from './hooks';
 import './style.css';
@@ -35,6 +36,7 @@ export default function App() {
     const [devMode] = useConfig('dev_mode', false);
     const [appTheme] = useConfig('app_theme', 'system');
     const [appThemeColor] = useConfig('app_theme_color', DEFAULT_M3_SEED);
+    const [appIconStyle] = useConfig('app_icon_style', DEFAULT_APP_ICON_STYLE);
     const [appLanguage] = useConfig('app_language', 'en');
     const [appFont] = useConfig('app_font', 'default');
     const [appFallbackFont] = useConfig('app_fallback_font', 'default');
@@ -109,6 +111,12 @@ export default function App() {
             applyM3ThemeColor(appThemeColor, resolvedTheme === 'dark');
         }
     }, [appThemeColor, resolvedTheme]);
+
+    useEffect(() => {
+        if (appIconStyle !== null && appWindow.label === 'config') {
+            void applyNativeAppIcon(appIconStyle);
+        }
+    }, [appIconStyle]);
 
     useEffect(() => {
         if (appLanguage !== null) {

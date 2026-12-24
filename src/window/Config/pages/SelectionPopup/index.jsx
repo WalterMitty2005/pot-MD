@@ -403,10 +403,10 @@ export default function SelectionPopup() {
                                 setPopupOpacity(Array.isArray(v) ? v[0] : v);
                             }}
                         />
-                        <p className='text-sm font-medium mt-[10px] mb-[5px]'>
+                        <p className='text-sm font-medium mt-[12px] mb-[6px]'>
                             {t('popup.position_offset')}
                         </p>
-                        <div className='flex gap-[10px]'>
+                        <div className='grid grid-cols-2 gap-[10px]'>
                             <Input
                                 type='number'
                                 size='sm'
@@ -425,10 +425,14 @@ export default function SelectionPopup() {
                                     setPopupOffsetY(parseInt(v, 10) || 0);
                                 }}
                             />
+                        </div>
+                        <div className='mt-[12px] pt-[12px] border-t border-[var(--apple-separator)] flex items-center justify-between gap-[16px]'>
+                            <p className='text-sm font-medium'>{t('popup.fade_distance')}</p>
                             <Input
                                 type='number'
                                 size='sm'
-                                label={t('popup.fade_distance')}
+                                aria-label={t('popup.fade_distance')}
+                                className='max-w-[120px]'
                                 value={`${popupFadeDistance ?? 140}`}
                                 onValueChange={(v) => {
                                     setPopupFadeDistance(parseInt(v, 10) || 140);

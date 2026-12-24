@@ -1,22 +1,16 @@
-/* M3 设置主界面内容区统一卡片与表单项样式 */
+/* Apple HIG Grouped Inset List 卡片与表单项规范 */
 .m3-config-content > .bg-content1,
 .m3-config-content [data-slot='base'].bg-content1 {
-    background-color: var(--md-sys-color-surface-container-lowest);
-    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
-    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--apple-bg-cell);
+    border: 0.5px solid var(--apple-control-border);
+    border-radius: 14px;
     box-shadow: none;
-    margin-bottom: 12px;
-}
-
-.dark .m3-config-content > .bg-content1,
-.dark .m3-config-content [data-slot='base'].bg-content1 {
-    background-color: var(--md-sys-color-surface-container);
-    border-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    margin-bottom: 14px;
 }
 
 .config-item {
-    min-height: 44px;
-    padding: 8px 4px;
+    min-height: 46px;
+    padding: 9px 4px;
     margin: 0;
     display: flex;
     align-items: center;
@@ -25,12 +19,17 @@
 }
 
 .config-item + .config-item {
-    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+    border-top: 0.5px solid var(--apple-separator);
 }
 
 .config-item h3 {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--md-sys-color-on-surface);
-    line-height: 1.45;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--apple-label);
+    line-height: 1.4;
+}
+
+/* Apple HIG 开关激活态采用系统绿 (#34c759 / #30d158) */
+.m3-config-content [data-selected='true'] [data-slot='wrapper'] {
+    background-color: var(--apple-green) !important;
 }

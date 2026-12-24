@@ -1,6 +1,7 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_icon;
 mod backup;
 mod clipboard;
 mod cmd;
@@ -17,6 +18,7 @@ mod tray;
 mod updater;
 mod window;
 
+use app_icon::*;
 use backup::*;
 use clipboard::*;
 use cmd::*;
@@ -95,6 +97,8 @@ fn main() {
             app.manage(AskPrefillWrapper(Mutex::new("".to_string())));
             // Update Tray Menu
             update_tray(app.app_handle(), "".to_string(), "".to_string());
+            // Apply saved app icon style (tray + windows)
+            apply_saved_app_icon(&app.handle());
             // Start http server
             start_server();
             // Register Global Shortcut
@@ -185,7 +189,8 @@ fn main() {
             popup_translate,
             open_ask_window,
             get_ask_prefill,
-            tray_action
+            tray_action,
+            set_app_icon
         ])
         .on_system_tray_event(tray_event_handler)
         .build(tauri::generate_context!())

@@ -3,9 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { appWindow } from '@tauri-apps/api/window';
 import { Button } from '@nextui-org/react';
 import { useTranslation } from 'react-i18next';
-import { MdClose, MdMinimize, MdCropSquare, MdFilterNone } from 'react-icons/md';
+import { MdClose, MdMinimize, MdCropSquare, MdFilterNone, MdSearch } from 'react-icons/md';
 
 import SideBar from './components/SideBar';
+import { useConfig } from '../../hooks';
+import { DEFAULT_APP_ICON_STYLE, getAppIconSrc } from '../../utils/appIcon';
 import { osType } from '../../utils/env';
 import routes from './routes';
 import './style.css';
@@ -15,6 +17,8 @@ export default function Config() {
     const location = useLocation();
     const page = useRoutes(routes);
     const [maximized, setMaximized] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [appIconStyle] = useConfig('app_icon_style', DEFAULT_APP_ICON_STYLE);
 
     useEffect(() => {
         if (appWindow.label === 'config') {
@@ -29,54 +33,79 @@ export default function Config() {
         setMaximized(isMax);
     };
 
+    const iconSrc = getAppIconSrc(appIconStyle || DEFAULT_APP_ICON_STYLE);
+
     return (
         <div className='m3-window-shell !flex-row select-none cursor-default'>
-            {/* 左侧 M3 Standard Navigation Drawer */}
-            <aside className='w-[244px] shrink-0 h-full flex flex-col bg-[var(--md-sys-color-surface-container-low)] dark:bg-[var(--md-sys-color-surface-container)] border-r border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_50%,transparent)]'>
-                {/* 品牌标识与可拖拽区 */}
+            {/* 左侧 Apple HIG Liquid Glass Sidebar */}
+            <div
+                className='relative w-[244px] shrink-0 h-full overflow-hidden'
+                style={{ backgroundColor: 'var(--apple-bg-grouped)' }}
+            >
                 <div
-                    className='px-[20px] pt-[18px] pb-[14px] flex items-center gap-[12px] shrink-0'
-                    data-tauri-drag-region='true'
+                    className='pointer-events-none absolute inset-0'
+                    style={{ background: 'var(--apple-sidebar-ambient)' }}
+                />
+                <aside
+                    className='apple-glass-sidebar relative z-10 w-full h-full flex flex-col border-r'
+                    style={{
+                        backgroundColor: 'var(--apple-glass-sidebar-bg)',
+                        backdropFilter: 'blur(24px) saturate(180%)',
+                        WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+                        borderColor: 'var(--apple-separator)',
+                        boxShadow: 'inset 0 1px 0 var(--apple-glass-highlight)',
+                    }}
                 >
+                    {/* 顶部品牌标识（去副标题，保留原版动态图标） */}
                     <div
-                        className='w-[38px] h-[38px] rounded-[12px] bg-[var(--md-sys-color-primary-container)] flex items-center justify-center shrink-0 pointer-events-none'
+                        className='px-[16px] pt-[16px] pb-[12px] flex items-center gap-[10px] shrink-0'
                         data-tauri-drag-region='true'
                     >
                         <img
-                            alt='pot-MD logo'
-                            src='icon.svg'
-                            className='h-[24px] w-[24px]'
+                            alt='pot-MD'
+                            src={iconSrc}
+                            className='h-[32px] w-[32px] shrink-0 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.12)]'
                             draggable={false}
                         />
-                    </div>
-                    <div
-                        className='min-w-0 pointer-events-none'
-                        data-tauri-drag-region='true'
-                    >
-                        <div className='text-[1.05rem] font-semibold leading-[1.35] text-[var(--md-sys-color-on-surface)] truncate'>
+                        <span
+                            className='text-[1.02rem] font-semibold leading-[1.3] tracking-[-0.01em] text-[var(--apple-label)] truncate pointer-events-none'
+                            data-tauri-drag-region='true'
+                        >
                             pot-MD
-                        </div>
-                        <div className='text-[0.75rem] text-[var(--md-sys-color-on-surface-variant)] leading-[1.3]'>
-                            Material 3
+                        </span>
+                    </div>
+
+                    {/* 侧边栏搜索框 */}
+                    <div className='px-[12px] pb-[10px] shrink-0'>
+                        <div className='relative'>
+                            <MdSearch className='pointer-events-none absolute left-[9px] top-1/2 -translate-y-1/2 text-[15px] text-[var(--apple-label-2)]' />
+                            <input
+                                type='text'
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder={t('config.search_placeholder')}
+                                aria-label={t('config.search_placeholder')}
+                                className='w-full h-[30px] pl-[28px] pr-[10px] rounded-[8px] text-[0.8125rem] bg-[var(--apple-fill-2)] text-[var(--apple-label)] placeholder:text-[var(--apple-label-2)] border border-[var(--apple-control-border)] outline-none focus:border-[var(--apple-accent)] focus:shadow-[0_0_0_2.5px_var(--apple-accent-ring)] transition-shadow'
+                            />
                         </div>
                     </div>
-                </div>
 
-                {/* 导航菜单 */}
-                <div className='flex-1 min-h-0 overflow-y-auto pb-[12px]'>
-                    <SideBar />
-                </div>
-            </aside>
+                    {/* 导航菜单 */}
+                    <div className='flex-1 min-h-0 overflow-y-auto pb-[12px]'>
+                        <SideBar searchQuery={searchQuery} />
+                    </div>
+                </aside>
+            </div>
 
             {/* 右侧主内容面板 */}
-            <main className='flex-1 min-w-0 h-full flex flex-col bg-[var(--md-sys-color-surface)]'>
-                {/* M3 Top App Bar */}
+            <main className='flex-1 min-w-0 h-full flex flex-col bg-[var(--apple-bg-grouped)]'>
+                {/* Apple Liquid Glass Top Toolbar */}
                 <header
-                    className='h-[56px] shrink-0 px-[24px] pr-[12px] flex items-center justify-between'
+                    className='m3-top-bar !h-[52px] !px-[22px] !pr-[12px]'
                     data-tauri-drag-region='true'
                 >
                     <h2
-                        className='text-[1.25rem] font-semibold leading-[1.4] tracking-[0px] text-[var(--md-sys-color-on-surface)] pointer-events-none'
+                        className='text-[1.08rem] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--apple-label)] pointer-events-none'
                         data-tauri-drag-region='true'
                     >
                         {t(`config.${location.pathname.slice(1)}.title`)}
@@ -97,7 +126,7 @@ export default function Config() {
                                 className='m3-icon-btn'
                                 onPress={() => void appWindow.minimize()}
                             >
-                                <MdMinimize className='text-[17px] -mt-[4px]' />
+                                <MdMinimize className='text-[16px] -mt-[4px]' />
                             </Button>
                             <Button
                                 isIconOnly
@@ -108,9 +137,9 @@ export default function Config() {
                                 onPress={() => void toggleMaximize()}
                             >
                                 {maximized ? (
-                                    <MdFilterNone className='text-[14px]' />
+                                    <MdFilterNone className='text-[13px]' />
                                 ) : (
-                                    <MdCropSquare className='text-[16px]' />
+                                    <MdCropSquare className='text-[15px]' />
                                 )}
                             </Button>
                             <Button
@@ -121,15 +150,15 @@ export default function Config() {
                                 className='m3-icon-btn m3-close-btn'
                                 onPress={() => void appWindow.close()}
                             >
-                                <MdClose className='text-[18px]' />
+                                <MdClose className='text-[17px]' />
                             </Button>
                         </div>
                     )}
                 </header>
 
-                {/* 内容滚动容器 */}
-                <div className='flex-1 min-h-0 overflow-y-auto px-[24px] pb-[24px] pt-[4px]'>
-                    <div className='m3-config-content max-w-[820px] mx-auto'>{page}</div>
+                {/* 内容滚动容器（纯内容层，无毛玻璃） */}
+                <div className='flex-1 min-h-0 overflow-y-auto px-[24px] pb-[24px] pt-[16px]'>
+                    <div className='m3-config-content max-w-[780px] mx-auto'>{page}</div>
                 </div>
             </main>
         </div>

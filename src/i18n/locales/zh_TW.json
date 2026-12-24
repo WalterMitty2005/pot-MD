@@ -44,6 +44,8 @@
             "he": "希伯來語"
         },
         "config": {
+            "search_placeholder": "搜尋設定",
+            "sidebar_group_data": "服務與資料",
             "general": {
                 "label": "一般設定",
                 "title": "一般設定",
@@ -52,15 +54,23 @@
                 "server_port": "監聽連接埠",
                 "server_port_change": "監聽連接埠已變更，請重新啟動應用程式以使變更生效",
                 "app_language": "顯示語言",
-                "app_theme": "主題",
-                "app_theme_color": "主題色",
+                "app_theme": "外觀模式",
+                "app_theme_color": "主題強調色",
+                "app_icon_style": "應用程式圖示",
+                "icon_style": {
+                    "ceramic": "淺色瓷感",
+                    "liquid_glass": "液態玻璃",
+                    "layered": "通透分層",
+                    "original": "經典原版"
+                },
                 "theme_color": {
-                    "blue": "Google 藍",
-                    "purple": "經典紫",
-                    "green": "翡翠綠",
-                    "teal": "青瓷青",
-                    "orange": "暖陶橙",
-                    "pink": "玫瑰粉",
+                    "blue": "系統藍",
+                    "indigo": "靛藍",
+                    "purple": "紫色",
+                    "green": "翠綠",
+                    "teal": "青色",
+                    "orange": "暖橙",
+                    "pink": "玫瑰紅",
                     "custom": "自訂主題色"
                 },
                 "theme": {
@@ -178,6 +188,8 @@
                 "collection": "收藏",
                 "least": "請至少保留一個",
                 "auto_translate_tooltip": "自動調用翻譯：開啟後自動翻譯，關閉後需在翻譯視窗手動點擊",
+                "auto_translate_on": "自動",
+                "auto_translate_off": "手動",
                 "display_tooltip": "顯示服務：控制是否顯示在翻譯介面",
                 "add_builtin_service": "新增內建服務",
                 "add_external_service": "新增擴充套件",
