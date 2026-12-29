@@ -131,7 +131,7 @@ export default function Popup() {
                 boxShadow: 'inset 0 1px 0 var(--apple-glass-highlight), var(--md-sys-elevation-level2)',
             }}
         >
-            <div className='flex items-center gap-[4px] px-[6px]'>
+            <div className='flex items-center gap-[4px] px-[8px]'>
                 <Tooltip content={t('popup.translate')} placement='bottom' delay={500}>
                     <Button
                         isIconOnly

@@ -51,7 +51,7 @@ export default function ControlArea(props) {
     }, [serviceInstanceList, recognizeLanguage]);
 
     return (
-        <div className='m3-surface-bar h-[52px] px-[10px] flex items-center justify-between gap-[8px]'>
+        <div className='m3-surface-bar h-[48px] px-[8px] flex items-center justify-between gap-[8px]'>
             <div className='flex items-center gap-[8px] min-w-0'>
                 {currentServiceInstanceKey && (
                     <Dropdown>
@@ -155,7 +155,7 @@ export default function ControlArea(props) {
                 <Button
                     variant='flat'
                     size='sm'
-                    className='m3-btn-tonal min-h-[2.25rem] h-auto py-[4px] px-[14px] text-[0.85rem] font-medium'
+                    className='m3-btn-tonal min-h-[2rem] h-auto py-[4px] px-[12px] text-[0.85rem] font-medium'
                     startContent={<GiCycle className='text-[15px]' />}
                     onPress={() => {
                         setRecognizeFlag(nanoid());
@@ -165,7 +165,7 @@ export default function ControlArea(props) {
                 </Button>
                 <Button
                     size='sm'
-                    className='m3-btn-filled min-h-[2.25rem] h-auto py-[4px] px-[16px] text-[0.85rem] font-medium'
+                    className='m3-btn-filled min-h-[2rem] h-auto py-[4px] px-[16px] text-[0.85rem] font-medium'
                     startContent={<HiTranslate className='text-[16px]' />}
                     isDisabled={!text}
                     onPress={async () => {

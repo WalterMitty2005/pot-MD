@@ -149,7 +149,7 @@ export default function Recognize() {
                         data-tauri-drag-region='true'
                     />
 
-                    <div className='flex items-center gap-[6px]'>
+                    <div className='flex items-center gap-[8px]'>
                         <Tooltip
                             content={t('translate.ask_ai_tip')}
                             placement='bottom'
@@ -161,7 +161,7 @@ export default function Recognize() {
                                 onMouseDown={captureSelection}
                                 onPress={handleOpenAsk}
                                 startContent={<HiSparkles className='text-[15px] shrink-0' />}
-                                className='m3-btn-tonal min-h-[2rem] h-auto py-[4px] min-w-0 px-[12px] gap-[6px] text-[0.85rem] font-medium tracking-[0.1px]'
+                                className='m3-btn-tonal min-h-[2rem] h-auto py-[4px] min-w-0 px-[12px] gap-[4px] text-[0.85rem] font-medium tracking-[0.1px]'
                             >
                                 {t('translate.ask_ai')}
                             </Button>
@@ -203,12 +203,12 @@ export default function Recognize() {
                     </div>
                 </div>
 
-                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[12px] px-[12px] pt-[10px]'>
+                <div className='flex-1 min-h-0 grid grid-cols-2 gap-[12px] px-[16px] pt-[12px]'>
                     <ImageArea />
                     <TextArea serviceInstanceConfigMap={serviceInstanceConfigMap} />
                 </div>
 
-                <div className='shrink-0 px-[12px] py-[12px]'>
+                <div className='shrink-0 px-[16px] py-[12px]'>
                     <ControlArea
                         serviceInstanceList={serviceInstanceList}
                         serviceInstanceConfigMap={serviceInstanceConfigMap}

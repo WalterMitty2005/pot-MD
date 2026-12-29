@@ -45,10 +45,15 @@
         },
         "config": {
             "search_placeholder": "搜尋設定",
+            "sidebar_group_core": "核心功能",
+            "sidebar_group_interaction": "互動與觸發",
             "sidebar_group_data": "服務與資料",
             "general": {
                 "label": "一般設定",
                 "title": "一般設定",
+                "group_startup": "啟動與服務",
+                "group_appearance": "外觀與體驗",
+                "group_network": "網路代理",
                 "auto_start": "開機自動啟動",
                 "check_update": "啟動時檢查更新",
                 "server_port": "監聽連接埠",

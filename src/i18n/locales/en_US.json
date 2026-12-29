@@ -45,10 +45,15 @@
         },
         "config": {
             "search_placeholder": "Search Settings",
+            "sidebar_group_core": "Core Features",
+            "sidebar_group_interaction": "Interaction & Triggers",
             "sidebar_group_data": "Services & Data",
             "general": {
                 "label": "General",
                 "title": "General Settings",
+                "group_startup": "Startup & Service",
+                "group_appearance": "Appearance & Experience",
+                "group_network": "Network Proxy",
                 "auto_start": "Auto Startup",
                 "check_update": "Check Update",
                 "server_port": "Listening Port",

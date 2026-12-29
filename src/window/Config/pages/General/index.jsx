@@ -121,8 +121,10 @@ export default function General() {
     return (
         <>
             <Toaster />
-            <Card className='mb-[10px]'>
-                <CardBody>
+            <section className='config-section'>
+                <div className='config-section-title'>{t('config.general.group_startup')}</div>
+                <Card className='config-card'>
+                    <CardBody>
                     <div className='config-item'>
                         <h3>{t('config.general.auto_start')}</h3>
                         <Switch
@@ -186,12 +188,15 @@ export default function General() {
                             />
                         )}
                     </div>
-                </CardBody>
-            </Card>
-            <Card className='mb-[10px]'>
-                <CardBody>
-                    <div className='config-item'>
-                        <h3 className='my-auto'>{t('config.general.app_language')}</h3>
+                    </CardBody>
+                </Card>
+            </section>
+            <section className='config-section'>
+                <div className='config-section-title'>{t('config.general.group_appearance')}</div>
+                <Card className='config-card'>
+                    <CardBody>
+                        <div className='config-item'>
+                            <h3 className='my-auto'>{t('config.general.app_language')}</h3>
                         {appLanguage !== null && (
                             <Dropdown>
                                 <DropdownTrigger>
@@ -605,23 +610,26 @@ export default function General() {
                             />
                         )}
                     </div>
-                    <div className='config-item'>
-                        <h3>{t('config.general.dev_mode')}</h3>
-                        {devMode !== null && (
-                            <Switch
-                                isSelected={devMode}
-                                onValueChange={(v) => {
-                                    setDevMode(v);
-                                }}
-                            />
-                        )}
-                    </div>
-                </CardBody>
-            </Card>
-            <Card>
-                <CardBody>
-                    <div className='config-item'>
-                        <h3>{t('config.general.proxy.title')}</h3>
+                        <div className='config-item'>
+                            <h3>{t('config.general.dev_mode')}</h3>
+                            {devMode !== null && (
+                                <Switch
+                                    isSelected={devMode}
+                                    onValueChange={(v) => {
+                                        setDevMode(v);
+                                    }}
+                                />
+                            )}
+                        </div>
+                    </CardBody>
+                </Card>
+            </section>
+            <section className='config-section'>
+                <div className='config-section-title'>{t('config.general.group_network')}</div>
+                <Card className='config-card'>
+                    <CardBody>
+                        <div className='config-item'>
+                            <h3>{t('config.general.proxy.title')}</h3>
                         {proxyEnable !== null && (
                             <Switch
                                 isSelected={proxyEnable}
@@ -722,9 +730,10 @@ export default function General() {
                                 }}
                             />
                         )}
-                    </div>
-                </CardBody>
-            </Card>
+                        </div>
+                    </CardBody>
+                </Card>
+            </section>
         </>
     );
 }

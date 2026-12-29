@@ -1,16 +1,54 @@
-/* Apple HIG Grouped Inset List 卡片与表单项规范 */
+/* ==========================================================================
+   Apple HIG Grouped Inset List + 4px 基准间距网格
+   - 间距档位：4 / 8 / 12 / 16 / 20 / 24 px（由外向内逐级减小）
+   - 亲密性原则：组间 24px（显著大于组内行间距 12px），标题与所属卡片仅 8px
+   - 核算实际可见边缘：CardBody 左右严格 16px、上下 4px + 行内上下 12px
+   ========================================================================== */
 .m3-config-content > .bg-content1,
 .m3-config-content [data-slot='base'].bg-content1 {
     background-color: var(--apple-bg-cell);
     border: 0.5px solid var(--apple-control-border);
-    border-radius: 14px;
+    border-radius: 12px;
     box-shadow: none;
-    margin-bottom: 14px;
+    margin-bottom: 20px;
+}
+
+.m3-config-content > .bg-content1:last-child {
+    margin-bottom: 0;
+}
+
+/* 核算可见边缘：覆盖 NextUI CardBody 默认 p-3，保持左右 16px、上下 0px（由 .config-item 提供精确 12px） */
+.m3-config-content .config-card > div {
+    padding: 0 16px;
+}
+
+/* 显式分组容器：组间严格 24px，标题到卡片严格 8px */
+.config-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.config-section + .config-section {
+    margin-top: 24px;
+}
+
+.config-section-title {
+    padding: 0 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    color: var(--apple-label-2);
+}
+
+.config-section .bg-content1 {
+    margin-bottom: 0 !important;
 }
 
 .config-item {
-    min-height: 46px;
-    padding: 9px 4px;
+    min-height: 48px;
+    padding: 12px 0;
     margin: 0;
     display: flex;
     align-items: center;
@@ -19,7 +57,7 @@
 }
 
 .config-item + .config-item {
-    border-top: 0.5px solid var(--apple-separator);
+    border-top: 0.5px solid color-mix(in srgb, var(--apple-separator) 65%, transparent);
 }
 
 .config-item h3 {

@@ -45,10 +45,15 @@
         },
         "config": {
             "search_placeholder": "搜索设置",
+            "sidebar_group_core": "核心功能",
+            "sidebar_group_interaction": "交互与触发",
             "sidebar_group_data": "服务与数据",
             "general": {
                 "label": "常规设置",
                 "title": "常规设置",
+                "group_startup": "启动与服务",
+                "group_appearance": "外观与体验",
+                "group_network": "网络代理",
                 "auto_start": "开机时启动应用",
                 "check_update": "启动时检查更新",
                 "server_port": "监听端口",

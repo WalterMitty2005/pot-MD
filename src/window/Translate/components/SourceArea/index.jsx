@@ -372,7 +372,7 @@ export default function SourceArea(props) {
                 className='m3-input-card'
             >
                 <Toaster />
-                <CardBody className='bg-transparent px-[14px] pt-[12px] pb-[8px] max-h-[36vh] overflow-y-auto'>
+                <CardBody className='bg-transparent px-[16px] pt-[12px] pb-[8px] max-h-[36vh] overflow-y-auto'>
                     <textarea
                         autoFocus
                         ref={textAreaRef}
@@ -461,7 +461,7 @@ export default function SourceArea(props) {
                         <Button
                             size='sm'
                             isIconOnly
-                            className='m3-btn-filled w-[34px] h-[34px] min-w-0'
+                            className='m3-btn-filled w-[32px] h-[32px] min-w-0'
                             onPress={() => {
                                 detect_language(sourceText).then(() => {
                                     syncSourceText();

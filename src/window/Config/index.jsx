@@ -56,44 +56,43 @@ export default function Config() {
                         boxShadow: 'inset 0 1px 0 var(--apple-glass-highlight)',
                     }}
                 >
-                    {/* 顶部品牌标识（去副标题，保留原版动态图标） */}
-                    <div
-                        className='px-[16px] pt-[16px] pb-[12px] flex items-center gap-[10px] shrink-0'
-                        data-tauri-drag-region='true'
-                    >
-                        <img
-                            alt='pot-MD'
-                            src={iconSrc}
-                            className='h-[32px] w-[32px] shrink-0 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.12)]'
-                            draggable={false}
-                        />
-                        <span
-                            className='text-[1.02rem] font-semibold leading-[1.3] tracking-[-0.01em] text-[var(--apple-label)] truncate pointer-events-none'
+                    {/* 顶部固定区：品牌标识 + 搜索框，下方用极淡分割线与中间滚动区分隔 */}
+                    <div className='shrink-0 border-b border-[color-mix(in_srgb,var(--apple-separator)_55%,transparent)]'>
+                        <div
+                            className='px-[16px] pt-[16px] pb-[12px] flex items-center gap-[12px]'
                             data-tauri-drag-region='true'
                         >
-                            pot-MD
-                        </span>
-                    </div>
-
-                    {/* 侧边栏搜索框 */}
-                    <div className='px-[12px] pb-[10px] shrink-0'>
-                        <div className='relative'>
-                            <MdSearch className='pointer-events-none absolute left-[9px] top-1/2 -translate-y-1/2 text-[15px] text-[var(--apple-label-2)]' />
-                            <input
-                                type='text'
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder={t('config.search_placeholder')}
-                                aria-label={t('config.search_placeholder')}
-                                className='w-full h-[30px] pl-[28px] pr-[10px] rounded-[8px] text-[0.8125rem] bg-[var(--apple-fill-2)] text-[var(--apple-label)] placeholder:text-[var(--apple-label-2)] border border-[var(--apple-control-border)] outline-none focus:border-[var(--apple-accent)] focus:shadow-[0_0_0_2.5px_var(--apple-accent-ring)] transition-shadow'
+                            <img
+                                alt='pot-MD'
+                                src={iconSrc}
+                                className='h-[32px] w-[32px] shrink-0 pointer-events-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.12)]'
+                                draggable={false}
                             />
+                            <span
+                                className='text-[1.02rem] font-semibold leading-[1.3] tracking-[-0.01em] text-[var(--apple-label)] truncate pointer-events-none'
+                                data-tauri-drag-region='true'
+                            >
+                                pot-MD
+                            </span>
+                        </div>
+
+                        <div className='px-[12px] pb-[12px]'>
+                            <div className='relative'>
+                                <MdSearch className='pointer-events-none absolute left-[8px] top-1/2 -translate-y-1/2 text-[16px] text-[var(--apple-label-2)]' />
+                                <input
+                                    type='text'
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder={t('config.search_placeholder')}
+                                    aria-label={t('config.search_placeholder')}
+                                    className='w-full h-[32px] pl-[28px] pr-[8px] rounded-[8px] text-[0.8125rem] bg-[var(--apple-fill-2)] text-[var(--apple-label)] placeholder:text-[var(--apple-label-2)] border border-[var(--apple-control-border)] outline-none focus:border-[var(--apple-accent)] focus:shadow-[0_0_0_2.5px_var(--apple-accent-ring)] transition-shadow'
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    {/* 导航菜单 */}
-                    <div className='flex-1 min-h-0 overflow-y-auto pb-[12px]'>
-                        <SideBar searchQuery={searchQuery} />
-                    </div>
+                    {/* 中间滚动 + 底部固定导航（由 SideBar 统一托管） */}
+                    <SideBar searchQuery={searchQuery} />
                 </aside>
             </div>
 
@@ -156,8 +155,8 @@ export default function Config() {
                     )}
                 </header>
 
-                {/* 内容滚动容器（纯内容层，无毛玻璃） */}
-                <div className='flex-1 min-h-0 overflow-y-auto px-[24px] pb-[24px] pt-[16px]'>
+                {/* 内容滚动容器（4px 网格：左右 24px、顶部 20px、底部 24px） */}
+                <div className='flex-1 min-h-0 overflow-y-auto px-[24px] pt-[20px] pb-[24px]'>
                     <div className='m3-config-content max-w-[780px] mx-auto'>{page}</div>
                 </div>
             </main>

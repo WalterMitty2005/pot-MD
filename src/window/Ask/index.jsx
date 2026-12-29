@@ -651,36 +651,36 @@ export default function Ask() {
                                 <MdHistory className='text-[18px]' />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className='p-0 w-[308px] rounded-[16px] bg-[var(--md-sys-color-surface-container-high)] border border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_55%,transparent)] shadow-[var(--md-sys-elevation-level2)] overflow-hidden'>
+                        <PopoverContent className='p-0 w-[308px] rounded-[12px] bg-[var(--apple-bg-grouped)] border border-[var(--apple-control-border)] shadow-[var(--md-sys-elevation-level2)] overflow-hidden'>
                             <div className='w-full'>
-                                <div className='px-[14px] py-[10px] text-[0.85rem] font-semibold text-[var(--md-sys-color-on-surface-variant)] border-b border-[color-mix(in_srgb,var(--md-sys-color-outline-variant)_45%,transparent)]'>
+                                <div className='px-[16px] py-[12px] text-[0.8125rem] font-semibold text-[var(--apple-label-2)] border-b border-[color-mix(in_srgb,var(--apple-separator)_55%,transparent)]'>
                                     {t('ask.history')}
                                 </div>
-                                <div className='max-h-[300px] overflow-y-auto p-[6px] flex flex-col gap-[2px]'>
+                                <div className='max-h-[300px] overflow-y-auto p-[8px] flex flex-col gap-[4px]'>
                                     {pastSessions.length === 0 ? (
-                                        <p className='px-[12px] py-[16px] text-[0.8125rem] text-[var(--md-sys-color-on-surface-variant)] text-center'>
+                                        <p className='px-[12px] py-[16px] text-[0.8125rem] text-[var(--apple-label-2)] text-center'>
                                             {t('ask.no_history')}
                                         </p>
                                     ) : (
                                         pastSessions.map((s) => (
                                             <div
                                                 key={s.id}
-                                                className={`group flex items-start gap-[8px] px-[12px] py-[8px] rounded-[12px] cursor-pointer transition-colors ${
+                                                className={`group flex items-start gap-[8px] px-[12px] py-[8px] rounded-[8px] cursor-pointer transition-all ${
                                                     s.id === activeId
-                                                        ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
-                                                        : 'text-[var(--md-sys-color-on-surface)] hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)]'
+                                                        ? 'bg-[var(--apple-bg-cell)] text-[var(--apple-label)] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-[var(--apple-control-border)]'
+                                                        : 'text-[var(--apple-label-2)] hover:bg-[var(--apple-fill-2)] hover:text-[var(--apple-label)]'
                                                 }`}
                                                 onClick={() => switchSession(s.id)}
                                             >
                                                 <div className='flex-1 min-w-0'>
                                                     <p className='text-[0.875rem] font-medium truncate'>{titleOf(s)}</p>
-                                                    <p className='text-[0.75rem] opacity-70 mt-[2px]'>
+                                                    <p className='text-[0.75rem] opacity-70 mt-[4px]'>
                                                         {timeOf(s.updatedAt)}
                                                     </p>
                                                 </div>
                                                 <button
                                                     type='button'
-                                                    className='opacity-0 group-hover:opacity-100 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-error)] transition-opacity shrink-0 mt-[2px]'
+                                                    className='opacity-0 group-hover:opacity-100 text-[var(--apple-label-2)] hover:text-[var(--apple-red)] transition-opacity shrink-0 mt-[2px]'
                                                     title={t('ask.delete_chat')}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -768,7 +768,7 @@ export default function Ask() {
 
             <div
                 ref={scrollRef}
-                className='flex-1 min-h-0 px-[12px] py-[8px] overflow-y-auto flex flex-col gap-[10px]'
+                className='flex-1 min-h-0 px-[16px] py-[16px] overflow-y-auto flex flex-col gap-[12px]'
                 onScroll={(e) => {
                     const el = e.currentTarget;
                     stickToBottomRef.current =
@@ -777,13 +777,13 @@ export default function Ask() {
             >
                 {messages.length === 0 ? (
                     <div className='flex-1 flex flex-col items-center justify-center text-center px-[24px] select-none'>
-                        <div className='w-[52px] h-[52px] rounded-[20px] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center mb-[14px]'>
+                        <div className='w-[48px] h-[48px] rounded-[16px] bg-[var(--apple-accent-tint)] text-[var(--apple-accent-text)] flex items-center justify-center mb-[16px]'>
                             <HiSparkles className='text-[24px]' />
                         </div>
-                        <p className='text-[1.125rem] font-semibold text-[var(--md-sys-color-on-surface)]'>
+                        <p className='text-[1.125rem] font-semibold text-[var(--apple-label)]'>
                             {t('ask.empty_title')}
                         </p>
-                        <p className='text-[0.85rem] text-[var(--md-sys-color-on-surface-variant)] mt-[6px] leading-relaxed'>
+                        <p className='text-[0.85rem] text-[var(--apple-label-2)] mt-[8px] leading-relaxed'>
                             {t('ask.empty_hint')}
                         </p>
                     </div>
@@ -795,7 +795,7 @@ export default function Ask() {
                                 className='flex justify-end'
                             >
                                 <div
-                                    className='m3-user-bubble max-w-[86%] px-[14px] py-[10px] whitespace-pre-wrap select-text leading-relaxed'
+                                    className='m3-user-bubble max-w-[86%] px-[16px] py-[12px] whitespace-pre-wrap select-text leading-relaxed'
                                     style={{ fontSize: `${popupFontSize}px` }}
                                 >
                                     {m.content}
@@ -807,7 +807,7 @@ export default function Ask() {
                                 shadow='none'
                                 className={`overflow-hidden ${m.error ? 'm3-error-card' : 'm3-card'}`}
                             >
-                                <CardBody className='bg-transparent px-[14px] pt-[12px] pb-[10px] select-text'>
+                                <CardBody className='bg-transparent px-[16px] py-[12px] select-text'>
                                     {m.error ? (
                                         <p
                                             className='whitespace-pre-wrap select-text leading-relaxed text-[var(--md-sys-color-on-error-container)]'
@@ -850,12 +850,12 @@ export default function Ask() {
                 )}
             </div>
 
-            <div className='px-[12px] pb-[12px] pt-[4px] shrink-0'>
+            <div className='px-[16px] pb-[16px] pt-[8px] shrink-0'>
                 <Card
                     shadow='none'
                     className='m3-input-card'
                 >
-                    <CardBody className='bg-transparent px-[14px] pt-[12px] pb-[8px]'>
+                    <CardBody className='bg-transparent px-[16px] pt-[12px] pb-[8px]'>
                         <textarea
                             autoFocus
                             ref={textAreaRef}
@@ -887,10 +887,10 @@ export default function Ask() {
                                 <Button
                                     isIconOnly
                                     size='sm'
-                                    className='m3-btn-error w-[34px] h-[34px] min-w-0'
+                                    className='m3-btn-error w-[32px] h-[32px] min-w-0'
                                     onPress={stopAsk}
                                 >
-                                    <BsStopFill className='text-[17px]' />
+                                    <BsStopFill className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                         ) : (
@@ -898,11 +898,11 @@ export default function Ask() {
                                 <Button
                                     isIconOnly
                                     size='sm'
-                                    className='m3-btn-filled w-[34px] h-[34px] min-w-0'
+                                    className='m3-btn-filled w-[32px] h-[32px] min-w-0'
                                     isDisabled={question.trim() === ''}
                                     onPress={ask}
                                 >
-                                    <BsArrowUp className='text-[17px]' />
+                                    <BsArrowUp className='text-[16px]' />
                                 </Button>
                             </Tooltip>
                         )}

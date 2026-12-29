@@ -676,8 +676,8 @@ pub fn show_tray_menu_window(click_pos: tauri::PhysicalPosition<f64>) {
 
     let monitor = get_current_monitor(click_pos.x as i32, click_pos.y as i32);
     let dpi = monitor.scale_factor();
-    let logical_w = 252.0;
-    let logical_h = 522.0;
+    let logical_w = 268.0;
+    let logical_h = 484.0;
     let phys_w = (logical_w * dpi) as i32;
     let phys_h = (logical_h * dpi) as i32;
 

@@ -39,7 +39,7 @@ export default function LanguageArea() {
     }, [sourceLanguage, targetLanguage, rememberLanguage]);
 
     return (
-        <div className='m3-surface-bar min-h-[2.75rem] py-[4px] px-[6px] flex items-center justify-between gap-[4px]'>
+        <div className='m3-surface-bar min-h-[40px] p-[4px] flex items-center justify-between gap-[4px]'>
             <div className='flex-1 flex justify-center min-w-0'>
                 <Dropdown>
                     <DropdownTrigger>

@@ -211,9 +211,9 @@ export default function Updater() {
                 )}
             </div>
 
-            <div className='flex-1 min-h-0 flex flex-col gap-[12px] px-[20px] pb-[16px] pt-[12px]'>
+            <div className='flex-1 min-h-0 flex flex-col gap-[16px] px-[20px] py-[16px]'>
                 {/* 版本状态胶囊 */}
-                <div className='flex items-center justify-center gap-[10px] flex-wrap'>
+                <div className='flex items-center justify-center gap-[8px] flex-wrap'>
                     <span className='px-[12px] py-[4px] rounded-full text-[0.85rem] font-medium bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]'>
                         {t('updater.current_version')}: {currentVersion || '…'}
                     </span>
@@ -266,19 +266,19 @@ export default function Updater() {
                     </CardBody>
                 </Card>
 
-                {/* 底部操作栏（M3 单一主按钮权重） */}
-                <div className='flex items-center justify-end gap-[10px] shrink-0'>
+                {/* 底部操作栏（4px 网格：gap 8px、按钮高度 36px） */}
+                <div className='flex items-center justify-end gap-[8px] shrink-0'>
                     <Button
                         size='sm'
                         variant='flat'
-                        className='m3-btn-tonal h-[38px] px-[18px] text-[0.9rem] font-medium'
+                        className='m3-btn-tonal h-[36px] px-[16px] text-[0.875rem] font-medium'
                         onPress={() => void appWindow.close()}
                     >
                         {t('updater.cancel')}
                     </Button>
                     <Button
                         size='sm'
-                        className='m3-btn-filled h-[38px] px-[20px] text-[0.9rem] font-medium'
+                        className='m3-btn-filled h-[36px] px-[20px] text-[0.875rem] font-medium'
                         isDisabled={loading}
                         startContent={<MdOpenInNew className='text-[16px]' />}
                         onPress={() => {
